@@ -157,10 +157,6 @@ func toSlogAttrs(args ...any) []slog.Attr {
 	return attrs
 }
 
-type loggerCtx struct {
-	logger *Logger
-}
-
 type handlerOptions struct {
 	level      Level
 	jsonOutput bool

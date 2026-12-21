@@ -101,7 +101,7 @@ func generateMonthlySummary(ctx context.Context, cfg *config.LoadedConfig) error
 	// Generate summary content
 	content := fmt.Sprintf("# %s %d Summary\n\n", monthName, monthlyYear)
 	content += fmt.Sprintf("Generated: %s\n\n", time.Now().Format("2006-01-02"))
-	content += fmt.Sprintf("## Overview\n\n")
+	content += "## Overview\n\n"
 	content += fmt.Sprintf("- Total daily notes: %d\n", len(validNotes))
 	content += fmt.Sprintf("- Month: %s %d\n\n", monthName, monthlyYear)
 
@@ -110,7 +110,7 @@ func generateMonthlySummary(ctx context.Context, cfg *config.LoadedConfig) error
 		allTasks, err := tasks.ReadTasks(ctx, cfg.TodoPath)
 		if err == nil {
 			total, completed, pending := tasks.CountTasks(allTasks)
-			content += fmt.Sprintf("## Tasks\n\n")
+			content += "## Tasks\n\n"
 			content += fmt.Sprintf("- Total tasks: %d\n", total)
 			content += fmt.Sprintf("- Completed: %d\n", completed)
 			content += fmt.Sprintf("- Pending: %d\n\n", pending)
@@ -118,7 +118,7 @@ func generateMonthlySummary(ctx context.Context, cfg *config.LoadedConfig) error
 	}
 
 	// List daily notes
-	content += fmt.Sprintf("## Daily Notes\n\n")
+	content += "## Daily Notes\n\n"
 
 	for _, notePath := range validNotes {
 		basename := filepath.Base(notePath)

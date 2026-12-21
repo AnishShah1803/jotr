@@ -637,9 +637,10 @@ func (s *TodoState) applyDailyToTodoChanges(dailyChangeMap, todoChangeMap map[st
 			result.ChangedTaskIDs = append(result.ChangedTaskIDs, taskID)
 
 			detail := buildTaskChangeDetail(dailyChange)
-			if dailyChange.ChangeType == Added {
+			switch dailyChange.ChangeType {
+			case Added:
 				result.AddedFromDaily = append(result.AddedFromDaily, detail)
-			} else if dailyChange.ChangeType == Modified {
+			case Modified:
 				result.UpdatedFromDaily = append(result.UpdatedFromDaily, detail)
 			}
 		} else if dailyChange.ChangeType == Modified && todoChange.ChangeType == Modified {
@@ -715,9 +716,10 @@ func (s *TodoState) applyTodoToDailyChanges(todoChangeMap, dailyChangeMap map[st
 			result.ChangedTaskIDs = append(result.ChangedTaskIDs, taskID)
 
 			detail := buildTaskChangeDetail(todoChange)
-			if todoChange.ChangeType == Added {
+			switch todoChange.ChangeType {
+			case Added:
 				result.AddedFromTodo = append(result.AddedFromTodo, detail)
-			} else if todoChange.ChangeType == Modified {
+			case Modified:
 				result.UpdatedFromTodo = append(result.UpdatedFromTodo, detail)
 			}
 		}

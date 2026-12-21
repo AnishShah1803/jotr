@@ -216,17 +216,17 @@ func TestIsReplMode(t *testing.T) {
 			original := os.Getenv("JOTR_REPL_MODE")
 			defer func() {
 				if original == "" {
-					os.Unsetenv("JOTR_REPL_MODE")
+					_ = os.Unsetenv("JOTR_REPL_MODE")
 				} else {
-					os.Setenv("JOTR_REPL_MODE", original)
+					_ = os.Setenv("JOTR_REPL_MODE", original)
 				}
 			}()
 
 			// Set test env value
 			if tt.envValue == "" {
-				os.Unsetenv("JOTR_REPL_MODE")
+				_ = os.Unsetenv("JOTR_REPL_MODE")
 			} else {
-				os.Setenv("JOTR_REPL_MODE", tt.envValue)
+				_ = os.Setenv("JOTR_REPL_MODE", tt.envValue)
 			}
 
 			if got := IsReplMode(); got != tt.want {
@@ -241,14 +241,14 @@ func TestPromptUser_ReplMode(t *testing.T) {
 	original := os.Getenv("JOTR_REPL_MODE")
 	defer func() {
 		if original == "" {
-			os.Unsetenv("JOTR_REPL_MODE")
+			_ = os.Unsetenv("JOTR_REPL_MODE")
 		} else {
-			os.Setenv("JOTR_REPL_MODE", original)
+			_ = os.Setenv("JOTR_REPL_MODE", original)
 		}
 	}()
 
 	// Enable REPL mode
-	os.Setenv("JOTR_REPL_MODE", "true")
+	_ = os.Setenv("JOTR_REPL_MODE", "true")
 
 	// Test PromptUser returns error
 	_, err := PromptUser("test: ")
@@ -265,14 +265,14 @@ func TestPromptYesNo_ReplMode(t *testing.T) {
 	original := os.Getenv("JOTR_REPL_MODE")
 	defer func() {
 		if original == "" {
-			os.Unsetenv("JOTR_REPL_MODE")
+			_ = os.Unsetenv("JOTR_REPL_MODE")
 		} else {
-			os.Setenv("JOTR_REPL_MODE", original)
+			_ = os.Setenv("JOTR_REPL_MODE", original)
 		}
 	}()
 
 	// Enable REPL mode
-	os.Setenv("JOTR_REPL_MODE", "true")
+	_ = os.Setenv("JOTR_REPL_MODE", "true")
 
 	// Test PromptYesNo returns error
 	_, err := PromptYesNo("confirm? (y/n): ")
@@ -289,14 +289,14 @@ func TestPromptChoice_ReplMode(t *testing.T) {
 	original := os.Getenv("JOTR_REPL_MODE")
 	defer func() {
 		if original == "" {
-			os.Unsetenv("JOTR_REPL_MODE")
+			_ = os.Unsetenv("JOTR_REPL_MODE")
 		} else {
-			os.Setenv("JOTR_REPL_MODE", original)
+			_ = os.Setenv("JOTR_REPL_MODE", original)
 		}
 	}()
 
 	// Enable REPL mode
-	os.Setenv("JOTR_REPL_MODE", "true")
+	_ = os.Setenv("JOTR_REPL_MODE", "true")
 
 	// Test PromptChoice returns error
 	_, err := PromptChoice("select: ", 1, 3)

@@ -402,7 +402,7 @@ func TestModel_PreviewLoadedMsg(t *testing.T) {
 	m := updatedModel.(Model)
 
 	// Check preview content
-	if string(m.previewContent) != string(testContent) {
+	if m.previewContent != string(testContent) {
 		t.Errorf("Expected preview content '%s', got '%s'", string(testContent), m.previewContent)
 	}
 }

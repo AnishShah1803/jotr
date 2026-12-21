@@ -33,7 +33,7 @@ func (m *DefaultFileLockManager) LockFile(path string, timeout time.Duration) (L
 		}
 
 		if time.Now().After(deadline) {
-			lockFile.Close()
+			_ = lockFile.Close()
 			return nil, fmt.Errorf("%w: %s", ErrLockTimeout, path)
 		}
 
@@ -51,7 +51,7 @@ func (m *DefaultFileLockManager) TryLockFile(path string) (LockHandle, error) {
 
 	err = platform.Flock(int(lockFile.Fd()), platform.LOCK_EX|platform.LOCK_NB)
 	if err != nil {
-		lockFile.Close()
+		_ = lockFile.Close()
 
 		if platform.IsLockBusy(err) {
 			return nil, nil

@@ -12,15 +12,15 @@ func (m Model) handleUp() (Model, tea.Cmd) {
 			}
 		}
 	case panelPreview:
-		m.previewViewport.LineUp(1)
+		m.previewViewport.ScrollUp(1)
 	case panelTasks:
 		if m.selectedTask > 0 {
 			m.selectedTask--
 		}
 	case panelStats:
-		m.statsViewport.LineUp(1)
+		m.statsViewport.ScrollUp(1)
 	case panelSearch:
-		m.searchViewport.LineUp(1)
+		m.searchViewport.ScrollUp(1)
 	}
 
 	return m, nil
@@ -36,15 +36,15 @@ func (m Model) handleDown() (Model, tea.Cmd) {
 			}
 		}
 	case panelPreview:
-		m.previewViewport.LineDown(1)
+		m.previewViewport.ScrollDown(1)
 	case panelTasks:
 		if m.selectedTask < len(m.tasks)-1 {
 			m.selectedTask++
 		}
 	case panelStats:
-		m.statsViewport.LineDown(1)
+		m.statsViewport.ScrollDown(1)
 	case panelSearch:
-		m.searchViewport.LineDown(1)
+		m.searchViewport.ScrollDown(1)
 	}
 
 	return m, nil

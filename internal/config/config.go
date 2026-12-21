@@ -73,17 +73,17 @@ func ValidateConfig(cfg *Config) ([]ValidationWarning, error) {
 	return warnings, nil
 }
 
-type configContextKey struct{}
+type configContextKey string
 
-var configKey = &configContextKey{}
+const configKey configContextKey = "jotr-config"
 
 func WithConfig(ctx context.Context, cfg interface{}) context.Context {
 	return context.WithValue(ctx, configKey, cfg)
 }
 
 func GetConfigFromContext(ctx context.Context) (interface{}, bool) {
-	cfg, ok := ctx.Value(configKey).(interface{})
-	return cfg, ok
+	cfg := ctx.Value(configKey)
+	return cfg, cfg != nil
 }
 
 // PathsConfig holds path-related configuration settings.
@@ -537,5 +537,5 @@ func IsEditorConfiguredWithContext(ctx context.Context) bool {
 		return false
 	}
 
-	return cfg.Editor.Default != ""
+	return cfg.Default != ""
 }

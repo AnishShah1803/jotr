@@ -55,7 +55,7 @@ func TestCreateNote_Success(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	// Create a note manually to avoid interactive input
 	noteName := "TestNote"
@@ -89,7 +89,7 @@ func TestCreateNote_AlreadyExists(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	// Create an existing note
 	noteName := "ExistingNote"
@@ -120,7 +120,7 @@ func TestOpenNote_SingleMatch(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -158,7 +158,7 @@ func TestOpenNote_MultipleMatches(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -207,7 +207,7 @@ func TestOpenNote_NoMatch(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -247,7 +247,7 @@ func TestListNotes_WithNotes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -279,7 +279,7 @@ func TestListNotes_Empty(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -302,7 +302,7 @@ func TestListNotes_Subdirectory(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -343,7 +343,7 @@ func TestListNotesFunction(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -370,7 +370,7 @@ func TestNotePathBuilding(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	testCases := []struct {
 		name     string
@@ -490,14 +490,14 @@ func TestCreateNoteWithReader_Success(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
 	// Set EDITOR environment variable for the test
 	origEditor := os.Getenv("EDITOR")
-	os.Setenv("EDITOR", "true")
-	defer os.Setenv("EDITOR", origEditor)
+	_ = os.Setenv("EDITOR", "true")
+	defer func() { _ = os.Setenv("EDITOR", origEditor) }()
 
 	// Mock input for note name
 	reader := newMockReader("TestNote\n")
@@ -531,14 +531,14 @@ func TestCreateNoteWithReader_WithType(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
 	// Set EDITOR environment variable for test
 	origEditor := os.Getenv("EDITOR")
-	os.Setenv("EDITOR", "true")
-	defer os.Setenv("EDITOR", origEditor)
+	_ = os.Setenv("EDITOR", "true")
+	defer func() { _ = os.Setenv("EDITOR", origEditor) }()
 
 	// Mock input for note name
 	reader := newMockReader("WorkNote\n")
@@ -561,7 +561,7 @@ func TestCreateNoteWithReader_EmptyName(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -584,7 +584,7 @@ func TestCreateNoteWithReader_AlreadyExists(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -613,7 +613,7 @@ func TestCreateNoteWithReader_ReadError(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -632,7 +632,7 @@ func TestOpenNoteWithReader_SingleMatch(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -661,7 +661,7 @@ func TestOpenNoteWithReader_MultipleMatches(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -693,7 +693,7 @@ func TestOpenNoteWithReader_NoMatch(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -724,7 +724,7 @@ func TestOpenNoteWithReader_InvalidSelection(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -757,7 +757,7 @@ func TestOpenNoteWithReader_NonNumericSelection(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -790,7 +790,7 @@ func TestOpenNoteWithReader_EmptyNotes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -810,20 +810,20 @@ func TestOpenNoteWithReader_EmptyNotes(t *testing.T) {
 // TestIsReplMode tests the isReplMode function
 func TestIsReplMode(t *testing.T) {
 	// Test with REPL mode disabled (default)
-	os.Unsetenv("JOTR_REPL_MODE")
+	_ = os.Unsetenv("JOTR_REPL_MODE")
 	if utils.IsReplMode() {
 		t.Error("isReplMode() should return false when JOTR_REPL_MODE is not set")
 	}
 
 	// Test with REPL mode explicitly disabled
-	os.Setenv("JOTR_REPL_MODE", "false")
-	defer os.Unsetenv("JOTR_REPL_MODE")
+	_ = os.Setenv("JOTR_REPL_MODE", "false")
+	defer func() { _ = os.Unsetenv("JOTR_REPL_MODE") }()
 	if utils.IsReplMode() {
 		t.Error("isReplMode() should return false when JOTR_REPL_MODE=false")
 	}
 
 	// Test with REPL mode enabled
-	os.Setenv("JOTR_REPL_MODE", "true")
+	_ = os.Setenv("JOTR_REPL_MODE", "true")
 	if !utils.IsReplMode() {
 		t.Error("isReplMode() should return true when JOTR_REPL_MODE=true")
 	}
@@ -835,7 +835,7 @@ func TestDeleteNoteReplModeWithForce(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	// Create a test note
 	noteName := "TestNote"
@@ -850,8 +850,8 @@ func TestDeleteNoteReplModeWithForce(t *testing.T) {
 	cfg := createTestConfig(t, tmpDir)
 
 	// Set REPL mode
-	os.Setenv("JOTR_REPL_MODE", "true")
-	defer os.Unsetenv("JOTR_REPL_MODE")
+	_ = os.Setenv("JOTR_REPL_MODE", "true")
+	defer func() { _ = os.Unsetenv("JOTR_REPL_MODE") }()
 
 	// Test delete with --force flag and query - should succeed
 	err = deleteNoteWithReader(ctx, cfg, []string{noteName, "--force"}, newMockReader())
@@ -871,13 +871,13 @@ func TestDeleteNoteReplModeWithoutForce(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
 	// Set REPL mode
-	os.Setenv("JOTR_REPL_MODE", "true")
-	defer os.Unsetenv("JOTR_REPL_MODE")
+	_ = os.Setenv("JOTR_REPL_MODE", "true")
+	defer func() { _ = os.Unsetenv("JOTR_REPL_MODE") }()
 
 	// Test delete without --force flag - should fail
 	err = deleteNoteWithReader(context.Background(), cfg, []string{"somequery"}, newMockReader())
@@ -896,13 +896,13 @@ func TestDeleteNoteReplModeWithoutQuery(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
 	// Set REPL mode
-	os.Setenv("JOTR_REPL_MODE", "true")
-	defer os.Unsetenv("JOTR_REPL_MODE")
+	_ = os.Setenv("JOTR_REPL_MODE", "true")
+	defer func() { _ = os.Unsetenv("JOTR_REPL_MODE") }()
 
 	// Test delete with --force but no query - should fail
 	err = deleteNoteWithReader(context.Background(), cfg, []string{"--force"}, newMockReader())

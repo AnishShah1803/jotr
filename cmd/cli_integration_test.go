@@ -247,10 +247,10 @@ func BenchmarkCaptureCommand(b *testing.B) {
 func TestCaptureCommand_WithEnvVars(t *testing.T) {
 	// Store original env vars
 	originalEditor := os.Getenv("EDITOR")
-	defer os.Setenv("EDITOR", originalEditor)
+	defer func() { _ = os.Setenv("EDITOR", originalEditor) }()
 
 	// Set test environment
-	os.Setenv("EDITOR", "echo")
+	_ = os.Setenv("EDITOR", "echo")
 
 	_, cleanup := testhelpers.SetupTestConfig(t)
 	defer cleanup()

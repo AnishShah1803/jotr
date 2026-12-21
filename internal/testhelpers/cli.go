@@ -156,7 +156,7 @@ func CaptureStdout(fn func()) string {
 	fn()
 
 	// Restore stdout
-	w.Close()
+	_ = w.Close()
 
 	os.Stdout = old
 
@@ -177,7 +177,7 @@ func CaptureStderr(fn func()) string {
 	fn()
 
 	// Restore stderr
-	w.Close()
+	_ = w.Close()
 
 	os.Stderr = old
 
@@ -202,13 +202,13 @@ func SetupTestConfig(t *testing.T) (configDir string, cleanup func()) {
 	originalHome := os.Getenv("HOME")
 	originalXDGConfig := os.Getenv("XDG_CONFIG_HOME")
 
-	os.Setenv("HOME", tmpDir)
-	os.Setenv("XDG_CONFIG_HOME", "")
+	_ = os.Setenv("HOME", tmpDir)
+	_ = os.Setenv("XDG_CONFIG_HOME", "")
 
 	cleanup = func() {
-		os.RemoveAll(tmpDir)
-		os.Setenv("HOME", originalHome)
-		os.Setenv("XDG_CONFIG_HOME", originalXDGConfig)
+		_ = os.RemoveAll(tmpDir)
+		_ = os.Setenv("HOME", originalHome)
+		_ = os.Setenv("XDG_CONFIG_HOME", originalXDGConfig)
 	}
 
 	return tmpDir, cleanup

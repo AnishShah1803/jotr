@@ -19,13 +19,13 @@ func TestCleanup_TempFileCleanup(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir 1: %v", err)
 	}
-	defer os.RemoveAll(tmpDir1)
+	defer func() { _ = os.RemoveAll(tmpDir1) }()
 
 	tmpDir2, err := os.MkdirTemp("", "jotr-test-")
 	if err != nil {
 		t.Fatalf("Failed to create temp dir 2: %v", err)
 	}
-	defer os.RemoveAll(tmpDir2)
+	defer func() { _ = os.RemoveAll(tmpDir2) }()
 
 	// Create some test files in temp directories
 	testFile1 := filepath.Join(tmpDir1, "test1.txt")
@@ -78,7 +78,7 @@ func TestCleanup_BackupFileManagement(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	testFile := filepath.Join(tmpDir, "test.txt")
 

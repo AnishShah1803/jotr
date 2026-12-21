@@ -51,7 +51,7 @@ func TestCaptureText_Success(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForCapture(t, tmpDir)
 	saveAndRestoreCaptureTask(t)
@@ -91,7 +91,7 @@ func TestCaptureText_WithTaskFlag(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForCapture(t, tmpDir)
 	saveAndRestoreCaptureTask(t)
@@ -129,7 +129,7 @@ func TestCaptureText_AppendsToExistingSection(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForCapture(t, tmpDir)
 	saveAndRestoreCaptureTask(t)
@@ -139,8 +139,8 @@ func TestCaptureText_AppendsToExistingSection(t *testing.T) {
 	initialContent := fmt.Sprintf("# %s\n\n## Captured\n\n- First entry\n", time.Now().Format("2006-01-02-Mon"))
 	if err := os.WriteFile(notePath, []byte(initialContent), constants.FilePerm0644); err != nil {
 		// Create directory structure if needed
-		os.MkdirAll(filepath.Dir(notePath), 0755)
-		os.WriteFile(notePath, []byte(initialContent), constants.FilePerm0644)
+		_ = os.MkdirAll(filepath.Dir(notePath), 0755)
+		_ = os.WriteFile(notePath, []byte(initialContent), constants.FilePerm0644)
 	}
 
 	// Capture another entry
@@ -173,7 +173,7 @@ func TestCaptureText_CreatesMissingSection(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForCapture(t, tmpDir)
 	saveAndRestoreCaptureTask(t)
@@ -183,7 +183,7 @@ func TestCaptureText_CreatesMissingSection(t *testing.T) {
 	initialContent := fmt.Sprintf("# %s\n\n## Notes\n\nSome notes\n", time.Now().Format("2006-01-02-Mon"))
 
 	// Create directory structure if needed
-	os.MkdirAll(filepath.Dir(notePath), 0755)
+	_ = os.MkdirAll(filepath.Dir(notePath), 0755)
 	if err := os.WriteFile(notePath, []byte(initialContent), constants.FilePerm0644); err != nil {
 		t.Fatalf("Failed to create initial note: %v", err)
 	}
@@ -217,7 +217,7 @@ func TestCaptureText_MultipleCaptures(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForCapture(t, tmpDir)
 	saveAndRestoreCaptureTask(t)
@@ -251,7 +251,7 @@ func TestCaptureText_CustomSection(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForCapture(t, tmpDir)
 	cfg.Format.CaptureSection = "Ideas"
@@ -287,7 +287,7 @@ func TestCaptureText_PreservesOtherSections(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForCapture(t, tmpDir)
 	saveAndRestoreCaptureTask(t)
@@ -297,7 +297,7 @@ func TestCaptureText_PreservesOtherSections(t *testing.T) {
 	initialContent := fmt.Sprintf("# %s\n\n## Notes\n\nExisting notes\n\n## Tasks\n\n- [ ] Existing task\n", time.Now().Format("2006-01-02-Mon"))
 
 	// Create directory structure if needed
-	os.MkdirAll(filepath.Dir(notePath), 0755)
+	_ = os.MkdirAll(filepath.Dir(notePath), 0755)
 	if err := os.WriteFile(notePath, []byte(initialContent), constants.FilePerm0644); err != nil {
 		t.Fatalf("Failed to create initial note: %v", err)
 	}
@@ -334,7 +334,7 @@ func TestCaptureText_EmptyCaptureSection(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForCapture(t, tmpDir)
 	cfg.Format.CaptureSection = "" // Empty should default to "Captured"

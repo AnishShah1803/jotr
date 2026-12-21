@@ -13,8 +13,8 @@ func TestRootCommand(t *testing.T) {
 		Short: "Test command",
 	}
 
-	if rootCmd == nil {
-		t.Error("Root command should not be nil")
+	if rootCmd.Use != "test" {
+		t.Errorf("Use = %q, want test", rootCmd.Use)
 	}
 }
 

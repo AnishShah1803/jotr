@@ -63,7 +63,7 @@ func (s *TaskService) acquireSyncLocks(statePath, todoPath, notePath string, tim
 		if err != nil {
 			// Release any already acquired locks
 			for _, l := range locks {
-				s.lockManager.UnlockFile(l)
+				_ = s.lockManager.UnlockFile(l)
 			}
 			return nil, fmt.Errorf("failed to acquire lock on state file: %w", err)
 		}
@@ -76,7 +76,7 @@ func (s *TaskService) acquireSyncLocks(statePath, todoPath, notePath string, tim
 		if err != nil {
 			// Release any already acquired locks
 			for _, l := range locks {
-				s.lockManager.UnlockFile(l)
+				_ = s.lockManager.UnlockFile(l)
 			}
 			return nil, fmt.Errorf("failed to acquire lock on todo file: %w", err)
 		}
@@ -89,7 +89,7 @@ func (s *TaskService) acquireSyncLocks(statePath, todoPath, notePath string, tim
 		if err != nil {
 			// Release any already acquired locks
 			for _, l := range locks {
-				s.lockManager.UnlockFile(l)
+				_ = s.lockManager.UnlockFile(l)
 			}
 			return nil, fmt.Errorf("failed to acquire lock on daily note: %w", err)
 		}
@@ -131,7 +131,7 @@ func (s *TaskService) SyncTasks(ctx context.Context, opts SyncOptions) (*state.S
 			return
 		}
 		for i := len(locks) - 1; i >= 0; i-- {
-			s.lockManager.UnlockFile(locks[i])
+			_ = s.lockManager.UnlockFile(locks[i])
 		}
 	}()
 
@@ -456,11 +456,11 @@ func (s *TaskService) formatTaskLine(stateTask state.TaskState) string {
 	}
 
 	if stateTask.ID != "" {
-		sb.WriteString(fmt.Sprintf(" <!-- id: %s -->", stateTask.ID))
+		fmt.Fprintf(&sb, " <!-- id: %s -->", stateTask.ID)
 	}
 
 	if stateTask.Completed && stateTask.CompletedDate != "" {
-		sb.WriteString(fmt.Sprintf(" @completed(%s)", stateTask.CompletedDate))
+		fmt.Fprintf(&sb, " @completed(%s)", stateTask.CompletedDate)
 	}
 
 	return sb.String()
@@ -513,7 +513,7 @@ func (s *TaskService) writeTodoFileFromState(todoPath string, todoState *state.T
 	})
 
 	for _, sectionName := range sectionNames {
-		content.WriteString(fmt.Sprintf("## %s\n\n", sectionName))
+		fmt.Fprintf(&content, "## %s\n\n", sectionName)
 		for _, task := range sections[sectionName] {
 			content.WriteString(s.formatTaskLine(task) + "\n")
 		}
@@ -622,7 +622,7 @@ func (s *TaskService) ArchiveTasks(ctx context.Context, opts ArchiveOptions) (*A
 			return
 		}
 		for i := len(locks) - 1; i >= 0; i-- {
-			s.lockManager.UnlockFile(locks[i])
+			_ = s.lockManager.UnlockFile(locks[i])
 		}
 	}()
 
@@ -717,7 +717,7 @@ func (s *TaskService) CreateTask(ctx context.Context, opts CreateTaskOptions) (*
 			return
 		}
 		for i := len(locks) - 1; i >= 0; i-- {
-			s.lockManager.UnlockFile(locks[i])
+			_ = s.lockManager.UnlockFile(locks[i])
 		}
 	}()
 
@@ -810,7 +810,7 @@ func (s *TaskService) UpdateTask(ctx context.Context, opts UpdateTaskOptions) (*
 			return
 		}
 		for i := len(locks) - 1; i >= 0; i-- {
-			s.lockManager.UnlockFile(locks[i])
+			_ = s.lockManager.UnlockFile(locks[i])
 		}
 	}()
 
@@ -892,7 +892,7 @@ func (s *TaskService) PruneTasks(ctx context.Context, opts PruneOptions) (*Prune
 			return
 		}
 		for i := len(locks) - 1; i >= 0; i-- {
-			s.lockManager.UnlockFile(locks[i])
+			_ = s.lockManager.UnlockFile(locks[i])
 		}
 	}()
 

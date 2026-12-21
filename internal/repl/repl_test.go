@@ -350,7 +350,7 @@ func TestExecuteCommand_DispatchesTaskSyncSubcommand(t *testing.T) {
 		Use: "sync",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			syncInvoked = true
-			fmt.Fprintln(cmd.OutOrStdout(), "task sync invoked")
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "task sync invoked")
 			return nil
 		},
 	}
@@ -425,7 +425,7 @@ func newTestRootCmd() *cobra.Command {
 		Use: "echo",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			msg, _ := cmd.Flags().GetString("msg")
-			fmt.Fprintln(cmd.OutOrStdout(), msg)
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), msg)
 			return nil
 		},
 	}
@@ -434,8 +434,8 @@ func newTestRootCmd() *cobra.Command {
 	dual := &cobra.Command{
 		Use: "dual",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			fmt.Fprintln(cmd.OutOrStdout(), "stdout-line")
-			fmt.Fprintln(cmd.ErrOrStderr(), "stderr-line")
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "stdout-line")
+			_, _ = fmt.Fprintln(cmd.ErrOrStderr(), "stderr-line")
 			return nil
 		},
 	}
@@ -490,7 +490,7 @@ func TestExecuteCommand_CombinedStdoutStderr(t *testing.T) {
 
 func TestCaptureProcessOutput(t *testing.T) {
 	out, err := captureProcessOutput(func() error {
-		fmt.Fprintln(os.Stdout, "stdout-line")
+		_, _ = fmt.Fprintln(os.Stdout, "stdout-line")
 		fmt.Fprintln(os.Stderr, "stderr-line")
 		return nil
 	})

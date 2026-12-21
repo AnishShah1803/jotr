@@ -35,7 +35,7 @@ func TestAliasOperations(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -115,7 +115,7 @@ func TestResolveAliasValue_DailyAlias(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -148,7 +148,7 @@ func TestShortcutOperations(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -226,7 +226,7 @@ func TestScheduleOperations(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -303,7 +303,7 @@ func TestFrontmatterOperations(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -373,14 +373,14 @@ func TestMonthlySummary(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
 	// Set EDITOR environment variable for test
 	origEditor := os.Getenv("EDITOR")
-	os.Setenv("EDITOR", "true")
-	defer os.Setenv("EDITOR", origEditor)
+	_ = os.Setenv("EDITOR", "true")
+	defer func() { _ = os.Setenv("EDITOR", origEditor) }()
 
 	// Set global monthly variables for testing
 	now := time.Now()
@@ -427,7 +427,7 @@ func TestInvalidMonthValidation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -470,7 +470,7 @@ func TestListFunctions(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -534,7 +534,7 @@ func TestResolveAlias(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -562,7 +562,7 @@ func TestShowFrontmatter(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -613,7 +613,7 @@ func TestAliasFilePath(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -631,7 +631,7 @@ func TestShortcutFilePath(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 
@@ -649,7 +649,7 @@ func TestScheduleFilePath(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfig(t, tmpDir)
 

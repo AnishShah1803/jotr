@@ -29,7 +29,7 @@ func TestTaskService_GetAllTasks(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	// Create a todo file with tasks
 	todoContent := `# To-Do List
@@ -64,7 +64,7 @@ func TestTaskService_GetTaskStats(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	// Create a todo file with tasks
 	todoContent := `# To-Do List
@@ -108,7 +108,7 @@ func TestTaskService_SyncTasks_NoTasksToSync(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	// Create a daily note without tasks
 	now := time.Now()
@@ -146,7 +146,7 @@ func TestTaskService_ArchiveTasks_NoCompleted(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	// Create todo file with no completed tasks
 	todoContent := `# To-Do List
@@ -187,7 +187,7 @@ func TestTaskService_ArchiveTasks_WithCompleted(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	// Create todo file with completed tasks
 	todoContent := `# To-Do List
@@ -233,7 +233,7 @@ func TestTaskService_GetTaskSummary(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	// Create a todo file with tasks
 	todoContent := `# To-Do List
@@ -267,7 +267,7 @@ func TestTaskService_SyncTasks_Deduplication_SubstringFalsePositive(t *testing.T
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	// Create a daily note with task "Review proposal"
 	now := time.Now()
@@ -320,7 +320,7 @@ func TestTaskService_SyncTasks_Deduplication_ExactMatch(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	// Create a daily note with task "Review proposal"
 	now := time.Now()
@@ -372,7 +372,7 @@ func TestTaskService_SyncTasks_Deduplication_IDBased(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	// Create a daily note with task that has an ID
 	now := time.Now()
@@ -424,7 +424,7 @@ func TestTaskService_SyncTasks_Deduplication_MultipleSimilar(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	// Create a daily note with multiple similar-sounding but different tasks
 	now := time.Now()
@@ -478,7 +478,7 @@ func TestTaskService_SyncTasks_PromotesManualTodoOnlyTaskToDailyAndSurvivesPrune
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	now := time.Now()
 	year := now.Format("2006")
@@ -578,7 +578,7 @@ func TestTaskService_LoadConfig(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	config, err := config.Load()
 	if err != nil {
@@ -598,7 +598,7 @@ func TestTaskService_SyncTasks_ConcurrentFileLocking(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	now := time.Now()
 	year := now.Format("2006")
@@ -705,7 +705,7 @@ func TestTaskService_SyncTasks_LockTimeoutError(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	statePath := filepath.Join(fs.BaseDir, ".todo_state.json")
 
@@ -717,7 +717,7 @@ func TestTaskService_SyncTasks_LockTimeoutError(t *testing.T) {
 	if lockHandle == nil {
 		t.Fatal("TryLockFile returned nil handle")
 	}
-	defer lm.UnlockFile(lockHandle)
+	defer func() { _ = lm.UnlockFile(lockHandle) }()
 
 	service := NewTaskService()
 
@@ -1137,7 +1137,7 @@ func TestTaskService_SyncTasks_DeadlockPrevention(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	now := time.Now()
 	year := now.Format("2006")
@@ -1231,7 +1231,7 @@ func TestTaskService_SyncTasks_WriteBackIDAndPropagate(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	now := time.Now()
 	year := now.Format("2006")
@@ -1319,7 +1319,7 @@ func TestTaskService_UpdateTask_UsesTaskSourceNote(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	now := time.Now()
 	year := now.AddDate(0, 0, -2).Format("2006")
@@ -1379,7 +1379,7 @@ func TestTaskService_UpdateTask_PersistsPriorityAndTagsOnTodoFile(t *testing.T) 
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	now := time.Now()
 	year := now.Format("2006")
@@ -1485,7 +1485,7 @@ func TestTaskService_CreateTask_NoDeadlock(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	now := time.Now()
 	year := now.Format("2006")
@@ -1552,7 +1552,7 @@ func TestTaskService_UpdateTask_NoDeadlock(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	now := time.Now()
 	year := now.Format("2006")

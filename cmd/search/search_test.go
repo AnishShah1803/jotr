@@ -50,7 +50,7 @@ func TestSearchNotes_NoQuery(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -74,7 +74,7 @@ func TestSearchNotes_SingleMatch(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -104,7 +104,7 @@ func TestSearchNotes_MultipleMatches(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -132,7 +132,7 @@ func TestSearchNotes_NoMatches(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -158,7 +158,7 @@ func TestSearchNotes_CaseInsensitive(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -195,7 +195,7 @@ func TestSearchNotes_Subdirectory(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -326,7 +326,7 @@ func TestListCmd_NoNotes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -349,7 +349,7 @@ func TestListCmd_WithDailyNotes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -379,7 +379,7 @@ func TestSearchNotes_WithCountFlag(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -405,7 +405,7 @@ func TestSearchNotes_WithFilesFlag(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -431,7 +431,7 @@ func TestSearchNotes_NoMatchesOutput(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -451,7 +451,7 @@ func TestListTags_NoTags(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -473,7 +473,7 @@ func TestListTags_WithTags(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -494,7 +494,7 @@ func TestFindByTag_Exists(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -515,7 +515,7 @@ func TestFindByTag_NotExists(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -535,7 +535,7 @@ func TestFindByTag_WithHashPrefix(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -555,7 +555,7 @@ func TestTagStats_NoTags(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -577,7 +577,7 @@ func TestTagStats_WithTags(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -599,7 +599,7 @@ func TestShowLinks_NoLinks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -619,7 +619,7 @@ func TestShowLinks_WithLinks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -639,7 +639,7 @@ func TestShowLinks_NoteNotFound(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -661,7 +661,7 @@ func TestShowBacklinks_NoBacklinks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -681,7 +681,7 @@ func TestShowBacklinks_WithBacklinks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -702,7 +702,7 @@ func TestShowBacklinks_PartialMatch(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -722,7 +722,7 @@ func TestListCmd_WithListAll(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestSearchConfig(t, tmpDir)
 
@@ -748,7 +748,7 @@ func BenchmarkSearchNotes_Small(b *testing.B) {
 	if err != nil {
 		b.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	ctx := context.Background()
 
@@ -770,7 +770,7 @@ func BenchmarkSearchNotes_Medium(b *testing.B) {
 	if err != nil {
 		b.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	ctx := context.Background()
 
@@ -806,7 +806,7 @@ func BenchmarkSearchNotes_Large(b *testing.B) {
 	if err != nil {
 		b.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	ctx := context.Background()
 
@@ -866,7 +866,7 @@ func BenchmarkSearchNotes_NoMatches(b *testing.B) {
 	if err != nil {
 		b.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	ctx := context.Background()
 
@@ -888,7 +888,7 @@ func BenchmarkSearchNotes_CaseSensitivity(b *testing.B) {
 	if err != nil {
 		b.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	ctx := context.Background()
 
@@ -910,7 +910,7 @@ func BenchmarkSearchNotes_Subdirectory(b *testing.B) {
 	if err != nil {
 		b.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	ctx := context.Background()
 
@@ -942,7 +942,7 @@ func BenchmarkSearchNotes_FindNotesOnly(b *testing.B) {
 	if err != nil {
 		b.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	ctx := context.Background()
 

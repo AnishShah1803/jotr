@@ -28,8 +28,8 @@ func CheckWritePermission(path string) error {
 				return fmt.Errorf("no write permission to directory %s: %w", path, err)
 			}
 
-			file.Close()
-			os.Remove(tempFile)
+			_ = file.Close()
+			_ = os.Remove(tempFile)
 
 			return nil
 		}
@@ -39,7 +39,7 @@ func CheckWritePermission(path string) error {
 			return fmt.Errorf("no write permission to file %s: %w", path, err)
 		}
 
-		file.Close()
+		_ = file.Close()
 
 		return nil
 	}
@@ -114,8 +114,8 @@ func AtomicWriteFileCtx(ctx context.Context, filename string, data []byte, perm 
 
 	tmpName := tmpFile.Name()
 	defer func() {
-		tmpFile.Close()
-		os.Remove(tmpName) // Clean up on any error
+		_ = tmpFile.Close()
+		_ = os.Remove(tmpName) // Clean up on any error
 	}()
 
 	// Write data to temp file

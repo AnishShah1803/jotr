@@ -34,7 +34,7 @@ func TestShowStreak_Empty(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestVisualConfig(t, tmpDir)
 	cfg.Streaks.IncludeWeekends = true
@@ -50,7 +50,7 @@ func TestShowStreak_WithNotes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestVisualConfig(t, tmpDir)
 	cfg.Streaks.IncludeWeekends = true
@@ -75,7 +75,7 @@ func TestShowStreak_WeekendsExcluded(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestVisualConfig(t, tmpDir)
 	cfg.Streaks.IncludeWeekends = false
@@ -91,7 +91,7 @@ func TestShowCalendar(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestVisualConfig(t, tmpDir)
 
@@ -106,7 +106,7 @@ func TestShowCalendar_WithNotes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestVisualConfig(t, tmpDir)
 
@@ -148,7 +148,7 @@ func TestGenerateGraph_NoLinks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestVisualConfig(t, tmpDir)
 
@@ -163,7 +163,7 @@ func TestGenerateGraph_WithLinks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestVisualConfig(t, tmpDir)
 
@@ -171,8 +171,8 @@ func TestGenerateGraph_WithLinks(t *testing.T) {
 	note1Path := filepath.Join(tmpDir, "Note1.md")
 	note2Path := filepath.Join(tmpDir, "Note2.md")
 
-	notes.WriteNote(ctx, note1Path, "# Note 1\nSee [[Note2]] for more.\n")
-	notes.WriteNote(ctx, note2Path, "# Note 2\nBack to [[Note1]].\n")
+	_ = notes.WriteNote(ctx, note1Path, "# Note 1\nSee [[Note2]] for more.\n")
+	_ = notes.WriteNote(ctx, note2Path, "# Note 2\nBack to [[Note1]].\n")
 
 	graphOutput = "test_graph.png"
 	graphFormat = "png"
@@ -221,7 +221,7 @@ func TestOpenGraph_NoViewer(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	graphPath := filepath.Join(tmpDir, "nonexistent.png")
 	openGraph(graphPath)

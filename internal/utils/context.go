@@ -4,9 +4,9 @@ import (
 	"context"
 )
 
-type configContextKey struct{}
+type configContextKey string
 
-var configKey = &configContextKey{}
+const configKey configContextKey = "jotr-config"
 
 // WithConfig stores configuration in the context for retrieval later.
 func WithConfig(ctx context.Context, cfg interface{}) context.Context {
@@ -15,14 +15,17 @@ func WithConfig(ctx context.Context, cfg interface{}) context.Context {
 
 // GetConfigFromContext retrieves configuration from the context.
 func GetConfigFromContext(ctx context.Context) (interface{}, bool) {
-	cfg, ok := ctx.Value(configKey).(interface{})
-	return cfg, ok
+	cfg := ctx.Value(configKey)
+	return cfg, cfg != nil
 }
+
+type verboseContextKeyType string
+
+const verboseContextKey verboseContextKeyType = "jotr-verbose"
 
 // WithVerboseContext stores verbose flag in the context.
 func WithVerboseContext(ctx context.Context, verbose bool) context.Context {
-	verboseKey := struct{}{}
-	return context.WithValue(ctx, verboseKey, verbose)
+	return context.WithValue(ctx, verboseContextKey, verbose)
 }
 
 // GetVerboseFromContext retrieves the verbose flag from the context.

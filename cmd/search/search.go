@@ -81,7 +81,7 @@ func SearchNotes(ctx context.Context, cfg *config.LoadedConfig, query string) er
 	if _, err := os.Stat(indexPath); err == nil {
 		idx, err := search.Open(indexPath)
 		if err == nil {
-			defer idx.Close()
+			defer func() { _ = idx.Close() }()
 
 			results, err := idx.Search(ctx, query, searchCmdFlags.maxResults)
 			if err == nil && len(results) > 0 {

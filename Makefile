@@ -83,7 +83,8 @@ fmt:
 # Lint code
 lint:
 	@echo "Linting code..."
-	golangci-lint run || echo "Install golangci-lint: brew install golangci-lint"
+	@command -v golangci-lint >/dev/null 2>&1 || { echo "golangci-lint not found. Install: brew install golangci-lint (or go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest)"; exit 1; }
+	golangci-lint run
 
 # Show version
 version:

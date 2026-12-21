@@ -40,7 +40,7 @@ func Open(dbPath string) (*Index, error) {
 	db.SetMaxIdleConns(1)
 
 	if err := createSchema(db); err != nil {
-		db.Close()
+		_ = db.Close()
 		return nil, err
 	}
 
@@ -119,7 +119,7 @@ func (idx *Index) IndexNote(ctx context.Context, path, title, content string, mo
 	if err != nil {
 		return fmt.Errorf("failed to begin transaction: %w", err)
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 
 	var existingID int64
 	var existingModTime int64
@@ -184,7 +184,7 @@ func (idx *Index) DeleteNote(ctx context.Context, path string) error {
 	if err != nil {
 		return fmt.Errorf("failed to begin transaction: %w", err)
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 
 	var noteID int64
 	err = tx.QueryRowContext(ctx,
@@ -235,7 +235,7 @@ func (idx *Index) Search(ctx context.Context, query string, limit int) ([]Search
 	if err != nil {
 		return nil, fmt.Errorf("search query failed: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	var results []SearchResult
 	for rows.Next() {
@@ -353,7 +353,7 @@ func (idx *Index) GetIndexedPaths(ctx context.Context) (map[string]int64, error)
 	if err != nil {
 		return nil, fmt.Errorf("failed to query indexed paths: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	paths := make(map[string]int64)
 	for rows.Next() {

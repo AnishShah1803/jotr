@@ -31,7 +31,7 @@ func Statfs(path string) (*Statfs_t, error) {
 	}
 	return &Statfs_t{
 		Bsize:  uint64(stat.Bsize),
-		Bavail: uint64(stat.Bavail),
+		Bavail: uint64(stat.Bavail), //nolint:unconvert // Statfs field width varies by GOARCH
 	}, nil
 }
 

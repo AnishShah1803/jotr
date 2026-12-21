@@ -45,7 +45,7 @@ func (h *History) load() {
 	if err != nil {
 		return
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
@@ -73,7 +73,7 @@ func (h *History) save() {
 	if err != nil {
 		return
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	for _, entry := range h.entries {
 		if _, err := file.WriteString(entry + "\n"); err != nil {

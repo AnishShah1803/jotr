@@ -218,7 +218,7 @@ func resolveAliasValue(cfg *config.LoadedConfig, value string) (string, error) {
 
 		var offset int
 
-		fmt.Sscanf(offsetStr, "%d", &offset)
+		_, _ = fmt.Sscanf(offsetStr, "%d", &offset)
 
 		date := time.Now().AddDate(0, 0, offset)
 		notePath := notes.BuildDailyNotePath(cfg.DiaryPath, date)

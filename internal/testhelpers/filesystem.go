@@ -29,7 +29,7 @@ func NewTestFS(t *testing.T) *TestFS {
 
 	return &TestFS{
 		BaseDir: tmpDir,
-		cleanup: func() { os.RemoveAll(tmpDir) },
+		cleanup: func() { _ = os.RemoveAll(tmpDir) },
 	}
 }
 
@@ -360,15 +360,15 @@ func RedirectOutput(t *testing.T) (stdout, stderr *TestWriter, restore func()) {
 	stderrWriter := &TestWriter{}
 
 	go func() {
-		io.Copy(stdoutWriter, stdoutR)
+		_, _ = io.Copy(stdoutWriter, stdoutR)
 	}()
 	go func() {
-		io.Copy(stderrWriter, stderrR)
+		_, _ = io.Copy(stderrWriter, stderrR)
 	}()
 
 	restore = func() {
-		stdoutW.Close()
-		stderrW.Close()
+		_ = stdoutW.Close()
+		_ = stderrW.Close()
 
 		os.Stdout = oldStdout
 		os.Stderr = oldStderr

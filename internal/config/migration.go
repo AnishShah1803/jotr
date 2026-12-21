@@ -28,9 +28,7 @@ func removeDeprecatedFields(cfg *Config) {
 
 func deleteDeprecatedField(cfg *Config, fieldName string) {
 	if cfg.NoteTemplates != nil {
-		if _, exists := cfg.NoteTemplates[fieldName]; exists {
-			delete(cfg.NoteTemplates, fieldName)
-		}
+		delete(cfg.NoteTemplates, fieldName)
 	}
 }
 

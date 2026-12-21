@@ -384,7 +384,7 @@ func (a *Autocomplete) getFilesystemPathCompletions(partial string, dirsOnly boo
 		}
 	}
 
-	searchDir := expandedPartial
+	var searchDir string
 	prefix := ""
 	if idx := strings.LastIndex(expandedPartial, "/"); idx != -1 {
 		searchDir = expandedPartial[:idx]

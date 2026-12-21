@@ -39,8 +39,6 @@ func runHealthCheck() error {
 		fmt.Println("❌ FAILED")
 		fmt.Printf("  Error: %v\n", err)
 
-		allGood = false
-
 		return nil // Can't continue without config
 	}
 

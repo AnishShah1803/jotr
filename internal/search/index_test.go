@@ -26,8 +26,8 @@ func setupTestDB(t *testing.T) (string, *Index) {
 
 func TestIndex_Lifecycle(t *testing.T) {
 	dir, idx := setupTestDB(t)
-	defer os.RemoveAll(dir)
-	defer idx.Close()
+	defer func() { _ = os.RemoveAll(dir) }()
+	defer func() { _ = idx.Close() }()
 
 	if idx.db == nil {
 		t.Fatal("idx.db should not be nil")
@@ -36,8 +36,8 @@ func TestIndex_Lifecycle(t *testing.T) {
 
 func TestIndex_CRUD(t *testing.T) {
 	dir, idx := setupTestDB(t)
-	defer os.RemoveAll(dir)
-	defer idx.Close()
+	defer func() { _ = os.RemoveAll(dir) }()
+	defer func() { _ = idx.Close() }()
 
 	ctx := context.Background()
 	now := time.Now()
@@ -107,14 +107,14 @@ func TestIndex_EscapeQuery(t *testing.T) {
 
 func TestIndex_GetStats(t *testing.T) {
 	dir, idx := setupTestDB(t)
-	defer os.RemoveAll(dir)
-	defer idx.Close()
+	defer func() { _ = os.RemoveAll(dir) }()
+	defer func() { _ = idx.Close() }()
 
 	ctx := context.Background()
 	now := time.Now()
 
-	idx.IndexNote(ctx, "/path/1.md", "1", "one", now)
-	idx.IndexNote(ctx, "/path/2.md", "2", "two", now)
+	_ = idx.IndexNote(ctx, "/path/1.md", "1", "one", now)
+	_ = idx.IndexNote(ctx, "/path/2.md", "2", "two", now)
 
 	stats, err := idx.GetStats(ctx)
 	if err != nil {

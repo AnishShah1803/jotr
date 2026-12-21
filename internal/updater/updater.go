@@ -102,7 +102,7 @@ func getLatestRelease() (*GitHubRelease, error) {
 		return nil, fmt.Errorf("failed to fetch release info after %d attempts: %w", maxRetries, err)
 	}
 
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != 200 {
 		return nil, fmt.Errorf("GitHub API returned status %d", resp.StatusCode)
@@ -130,7 +130,7 @@ func validateBeforeUpdate() error {
 	exeDir := filepath.Dir(exePath)
 
 	testFile := filepath.Join(exeDir, ".jotr-update-test")
-	defer os.Remove(testFile)
+	defer func() { _ = os.Remove(testFile) }()
 
 	if err := os.WriteFile(testFile, []byte("test"), constants.FilePerm0644); err != nil {
 		return fmt.Errorf("insufficient permissions to update binary: %w", err)
@@ -153,11 +153,11 @@ func isNewerVersion(latest, current string) bool {
 		var latestNum, currentNum int
 
 		if i < len(latestParts) {
-			fmt.Sscanf(latestParts[i], "%d", &latestNum)
+			_, _ = fmt.Sscanf(latestParts[i], "%d", &latestNum)
 		}
 
 		if i < len(currentParts) {
-			fmt.Sscanf(currentParts[i], "%d", &currentNum)
+			_, _ = fmt.Sscanf(currentParts[i], "%d", &currentNum)
 		}
 
 		if latestNum > currentNum {
@@ -210,7 +210,7 @@ func PerformUpdate(release *GitHubRelease) error {
 	if err != nil {
 		return fmt.Errorf("failed to download update: %w", err)
 	}
-	defer os.Remove(tempFile)
+	defer func() { _ = os.Remove(tempFile) }()
 
 	// Replace current binary
 	if err := replaceBinary(tempFile); err != nil {
@@ -260,7 +260,7 @@ func downloadBinary(url string) (string, error) {
 		}
 
 		if resp != nil {
-			resp.Body.Close()
+			_ = resp.Body.Close()
 		}
 
 		if attempt < maxRetries-1 {
@@ -272,7 +272,7 @@ func downloadBinary(url string) (string, error) {
 		return "", fmt.Errorf("failed to download after %d attempts: %w", maxRetries, err)
 	}
 
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != 200 {
 		return "", fmt.Errorf("download failed with status %d", resp.StatusCode)
@@ -283,7 +283,7 @@ func downloadBinary(url string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("failed to create temp file: %w", err)
 	}
-	defer tempFile.Close()
+	defer func() { _ = tempFile.Close() }()
 
 	// Copy download to temp file with progress (for large files)
 	_, err = io.Copy(tempFile, resp.Body)
@@ -347,13 +347,13 @@ func copyFile(src, dst string) error {
 	if err != nil {
 		return err
 	}
-	defer srcFile.Close()
+	defer func() { _ = srcFile.Close() }()
 
 	dstFile, err := os.Create(dst)
 	if err != nil {
 		return err
 	}
-	defer dstFile.Close()
+	defer func() { _ = dstFile.Close() }()
 
 	_, err = io.Copy(dstFile, srcFile)
 	if err != nil {

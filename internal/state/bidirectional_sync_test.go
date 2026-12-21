@@ -728,7 +728,7 @@ func TestLockTimeoutBehavior(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to open lock file: %v", err)
 	}
-	defer lockFile.Close()
+	defer func() { _ = lockFile.Close() }()
 
 	if _, err := os.Stat(lockPath); os.IsNotExist(err) {
 		t.Error("Lock file should exist after opening")

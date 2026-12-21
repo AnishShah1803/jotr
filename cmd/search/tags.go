@@ -146,7 +146,7 @@ func findByTag(ctx context.Context, cfg *config.LoadedConfig, tag string) error 
 	if _, err := os.Stat(indexPath); err == nil {
 		idx, err := search.Open(indexPath)
 		if err == nil {
-			defer idx.Close()
+			defer func() { _ = idx.Close() }()
 
 			results, err := idx.SearchByTag(ctx, tag, tagsCmdFlags.maxResults)
 			if err == nil && len(results) > 0 {

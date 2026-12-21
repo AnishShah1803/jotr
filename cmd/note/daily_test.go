@@ -76,7 +76,7 @@ func TestDailyNoteCreation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForDaily(t, tmpDir)
 	diaryPath := cfg.DiaryPath
@@ -157,7 +157,7 @@ func TestDailyNoteExists(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForDaily(t, tmpDir)
 	diaryPath := cfg.DiaryPath
@@ -272,7 +272,7 @@ func TestDailyNoteOpening(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForDaily(t, tmpDir)
 	diaryPath := cfg.DiaryPath
@@ -311,7 +311,7 @@ func TestOpenInEditor_NoEditorConfigured(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForDaily(t, tmpDir)
 	diaryPath := cfg.DiaryPath
@@ -325,11 +325,11 @@ func TestOpenInEditor_NoEditorConfigured(t *testing.T) {
 
 	// Unset EDITOR environment variable to simulate no editor configured
 	oldEditor := os.Getenv("EDITOR")
-	defer os.Setenv("EDITOR", oldEditor)
-	os.Unsetenv("EDITOR")
+	defer func() { _ = os.Setenv("EDITOR", oldEditor) }()
+	_ = os.Unsetenv("EDITOR")
 
 	// Clear any configured editor in config
-	cfg.Editor.Default = ""
+	cfg.Default = ""
 
 	err = openInEditor(context.Background(), path)
 
@@ -354,7 +354,7 @@ func TestOpenInEditor_InvalidEditor(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForDaily(t, tmpDir)
 	diaryPath := cfg.DiaryPath
@@ -368,8 +368,8 @@ func TestOpenInEditor_InvalidEditor(t *testing.T) {
 
 	// Set EDITOR to a non-existent command
 	oldEditor := os.Getenv("EDITOR")
-	defer os.Setenv("EDITOR", oldEditor)
-	os.Setenv("EDITOR", "nonexistent-editor-binary-12345")
+	defer func() { _ = os.Setenv("EDITOR", oldEditor) }()
+	_ = os.Setenv("EDITOR", "nonexistent-editor-binary-12345")
 
 	err = openInEditor(context.Background(), path)
 
@@ -389,7 +389,7 @@ func TestOpenInEditor_EditorConfigured(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForDaily(t, tmpDir)
 	diaryPath := cfg.DiaryPath
@@ -403,8 +403,8 @@ func TestOpenInEditor_EditorConfigured(t *testing.T) {
 
 	// Set EDITOR to 'true' which will succeed immediately
 	oldEditor := os.Getenv("EDITOR")
-	defer os.Setenv("EDITOR", oldEditor)
-	os.Setenv("EDITOR", "true")
+	defer func() { _ = os.Setenv("EDITOR", oldEditor) }()
+	_ = os.Setenv("EDITOR", "true")
 
 	err = openInEditor(context.Background(), path)
 
@@ -419,7 +419,7 @@ func TestOpenInEditor_ErrorMessageClarity(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForDaily(t, tmpDir)
 	diaryPath := cfg.DiaryPath
@@ -433,10 +433,10 @@ func TestOpenInEditor_ErrorMessageClarity(t *testing.T) {
 
 	// Unset EDITOR
 	oldEditor := os.Getenv("EDITOR")
-	defer os.Setenv("EDITOR", oldEditor)
-	os.Unsetenv("EDITOR")
+	defer func() { _ = os.Setenv("EDITOR", oldEditor) }()
+	_ = os.Unsetenv("EDITOR")
 
-	cfg.Editor.Default = ""
+	cfg.Default = ""
 
 	err = openInEditor(context.Background(), path)
 
@@ -497,7 +497,7 @@ func TestDailyAppendAndPrepend_AutoCreateMissingDaily(t *testing.T) {
 func TestDateOption_SetTargetDateResetsBetweenCalls(t *testing.T) {
 	opt := options.NewDateOption()
 	opt.Yesterday = true
-	opt.SetTargetDate()
+	_ = opt.SetTargetDate()
 
 	expectedYesterday := time.Now().AddDate(0, 0, -1).Format("2006-01-02")
 	if got := opt.Date.Format("2006-01-02"); got != expectedYesterday {
@@ -505,7 +505,7 @@ func TestDateOption_SetTargetDateResetsBetweenCalls(t *testing.T) {
 	}
 
 	opt.Yesterday = false
-	opt.SetTargetDate()
+	_ = opt.SetTargetDate()
 	expectedToday := time.Now().Format("2006-01-02")
 	if got := opt.Date.Format("2006-01-02"); got != expectedToday {
 		t.Fatalf("second SetTargetDate() with Yesterday=false = %s, want %s", got, expectedToday)

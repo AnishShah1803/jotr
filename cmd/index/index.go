@@ -74,7 +74,7 @@ func rebuildIndex(ctx context.Context, cfg *config.LoadedConfig) error {
 	if err != nil {
 		return fmt.Errorf("failed to open index: %w", err)
 	}
-	defer idx.Close()
+	defer func() { _ = idx.Close() }()
 
 	fmt.Println("Rebuilding search index...")
 	start := time.Now()
@@ -114,7 +114,7 @@ func syncIndex(ctx context.Context, cfg *config.LoadedConfig) error {
 	if err != nil {
 		return fmt.Errorf("failed to open index: %w", err)
 	}
-	defer idx.Close()
+	defer func() { _ = idx.Close() }()
 
 	fmt.Println("Syncing search index...")
 	start := time.Now()
@@ -169,7 +169,7 @@ func indexStatus(ctx context.Context, cfg *config.LoadedConfig) error {
 	if err != nil {
 		return fmt.Errorf("failed to open index: %w", err)
 	}
-	defer idx.Close()
+	defer func() { _ = idx.Close() }()
 
 	stats, err := idx.GetStats(ctx)
 	if err != nil {

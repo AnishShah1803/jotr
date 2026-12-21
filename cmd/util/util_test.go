@@ -34,13 +34,13 @@ func TestBulkRename_FileExists(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestUtilConfig(t, tmpDir)
 
 	ctx := context.Background()
 	notePath := filepath.Join(tmpDir, "TestNote.md")
-	notes.WriteNote(ctx, notePath, "# Test Note\nOld content here.\n")
+	_ = notes.WriteNote(ctx, notePath, "# Test Note\nOld content here.\n")
 
 	err = bulkRename(context.Background(), cfg, "Old", "New")
 	if err != nil {
@@ -62,13 +62,13 @@ func TestBulkRename_NoMatch(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestUtilConfig(t, tmpDir)
 
 	ctx := context.Background()
 	notePath := filepath.Join(tmpDir, "TestNote.md")
-	notes.WriteNote(ctx, notePath, "# Test Note\nUnique content.\n")
+	_ = notes.WriteNote(ctx, notePath, "# Test Note\nUnique content.\n")
 
 	err = bulkRename(context.Background(), cfg, "nonexistent", "replacement")
 	if err != nil {
@@ -81,7 +81,7 @@ func TestRunHealthCheck_ValidConfig(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestUtilConfig(t, tmpDir)
 
@@ -94,8 +94,8 @@ func TestRunHealthCheck_ValidConfig(t *testing.T) {
 	}
 
 	origEditor := os.Getenv("EDITOR")
-	os.Setenv("EDITOR", "vim")
-	defer os.Setenv("EDITOR", origEditor)
+	_ = os.Setenv("EDITOR", "vim")
+	defer func() { _ = os.Setenv("EDITOR", origEditor) }()
 
 	err = runHealthCheck()
 	if err != nil {
@@ -117,7 +117,7 @@ func TestGitCmd_GitStatus(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestUtilConfig(t, tmpDir)
 
@@ -136,7 +136,7 @@ func TestGitCmd_GitHistory(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestUtilConfig(t, tmpDir)
 
@@ -183,7 +183,7 @@ func TestGitCmd_GitDiff(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestUtilConfig(t, tmpDir)
 
@@ -202,7 +202,7 @@ func TestGitCmd_GitCommit(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestUtilConfig(t, tmpDir)
 
@@ -239,7 +239,7 @@ func TestRunValidation_ValidConfig(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	configDir := filepath.Join(tmpDir, ".config", "jotr")
 	if err := os.MkdirAll(configDir, 0750); err != nil {
@@ -265,12 +265,12 @@ func TestRunValidation_ValidConfig(t *testing.T) {
 
 	origHome := os.Getenv("HOME")
 	origXDG := os.Getenv("XDG_CONFIG_HOME")
-	os.Setenv("HOME", tmpDir)
-	os.Setenv("XDG_CONFIG_HOME", "")
+	_ = os.Setenv("HOME", tmpDir)
+	_ = os.Setenv("XDG_CONFIG_HOME", "")
 
 	defer func() {
-		os.Setenv("HOME", origHome)
-		os.Setenv("XDG_CONFIG_HOME", origXDG)
+		_ = os.Setenv("HOME", origHome)
+		_ = os.Setenv("XDG_CONFIG_HOME", origXDG)
 	}()
 
 	err = runValidation(context.Background())
@@ -284,9 +284,9 @@ func TestRunValidation_NoConfig(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	origHome := os.Getenv("HOME")
-	os.Setenv("HOME", tmpDir)
-	defer os.Setenv("HOME", origHome)
+	_ = os.Setenv("HOME", tmpDir)
+	defer func() { _ = os.Setenv("HOME", origHome) }()
 }

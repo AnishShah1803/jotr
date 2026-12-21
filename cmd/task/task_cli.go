@@ -569,7 +569,7 @@ func printTaskListSimple(taskList []tasks.Task) error {
 		if task.Completed {
 			checkbox = "[x]"
 		}
-		b.WriteString(fmt.Sprintf("%d. %s %s\n", i+1, checkbox, task.Text))
+		fmt.Fprintf(&b, "%d. %s %s\n", i+1, checkbox, task.Text)
 	}
 	fmt.Print(b.String())
 	return nil
@@ -610,7 +610,7 @@ func formatTaskListOutput(taskList []tasks.Task) string {
 			}
 			currentSection = section
 		}
-		b.WriteString(fmt.Sprintf("%d. %s\n", i+1, displayTaskLine(task)))
+		fmt.Fprintf(&b, "%d. %s\n", i+1, displayTaskLine(task))
 	}
 
 	return b.String()
@@ -726,9 +726,7 @@ func parseSelection(input string) ([]int, error) {
 		if field == "" {
 			continue
 		}
-		if strings.HasPrefix(field, "line=") {
-			field = strings.TrimPrefix(field, "line=")
-		}
+		field = strings.TrimPrefix(field, "line=")
 		number, err := strconv.Atoi(field)
 		if err != nil || number <= 0 {
 			return nil, fmt.Errorf("invalid task number %q", field)
