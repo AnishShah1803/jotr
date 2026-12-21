@@ -169,9 +169,9 @@ func listScheduledNotes(cfg *config.LoadedConfig) error {
 		case daysUntil == 1:
 			fmt.Println("    (Tomorrow)")
 		case daysUntil > 0:
-			fmt.Printf("    (in %d days)\n", daysUntil)
+			fmt.Printf("    (in %s)\n", utils.Plural(daysUntil, "day"))
 		default:
-			fmt.Printf("    (overdue by %d days)\n", -daysUntil)
+			fmt.Printf("    (overdue by %s)\n", utils.Plural(-daysUntil, "day"))
 		}
 
 		fmt.Println()

@@ -17,22 +17,28 @@ import (
 )
 
 var ReadCmd = &cobra.Command{
-	Use:   "read",
+	Use:   "read [name]",
 	Short: "Read note contents",
 	Long: `Display the contents of a note in the terminal.
 
 You can read notes by name (fuzzy match) or by exact path.
 
 Examples:
+  jotr read "My Note"
   jotr read --file "My Note"
   jotr read --path "diary/2024-01-15.md"
   jotr read --file "Project" --lines 50
   jotr read --path "notes/ideas.md" --format raw`,
+	Args: cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		fileFlag, _ := cmd.Flags().GetString("file")
 		pathFlag, _ := cmd.Flags().GetString("path")
 		linesFlag, _ := cmd.Flags().GetInt("lines")
 		formatFlag, _ := cmd.Flags().GetString("format")
+
+		if fileFlag == "" && pathFlag == "" && len(args) == 1 {
+			fileFlag = args[0]
+		}
 
 		ctx := cmd.Context()
 		cfg, err := config.LoadWithContext(ctx, "")

@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -42,6 +43,11 @@ Examples:
 
 		return generateGraph(cmd.Context(), cfg)
 	},
+}
+
+func init() {
+	GraphCmd.Flags().StringVar(&graphOutput, "output", "graph.png", "Output file (relative to base directory)")
+	GraphCmd.Flags().StringVar(&graphFormat, "format", "png", "Output format passed to graphviz (png, svg, pdf, ...)")
 }
 
 func generateGraph(ctx context.Context, cfg *config.LoadedConfig) error {
@@ -105,27 +111,19 @@ func generateGraph(ctx context.Context, cfg *config.LoadedConfig) error {
 	}
 
 	for node := range nodeSet {
-		// Sanitize node ID for DOT syntax
-		nodeID := sanitizeNodeID(node)
-
-		// Escape quotes and limit length for label
 		label := node
-		if len(label) > 30 {
-			label = label[:27] + "..."
+		if runes := []rune(label); len(runes) > 30 {
+			label = string(runes[:27]) + "..."
 		}
 
-		label = strings.ReplaceAll(label, "\"", "\\\"")
-
-		dotContent += fmt.Sprintf("  %s [label=\"%s\"];\n", nodeID, label)
+		dotContent += fmt.Sprintf("  %s [label=%s];\n", dotQuote(node), dotQuote(label))
 	}
 
 	dotContent += "\n"
 
 	// Add edges
 	for _, link := range links {
-		fromID := sanitizeNodeID(link.from)
-		toID := sanitizeNodeID(link.to)
-		dotContent += fmt.Sprintf("  %s -> %s;\n", fromID, toID)
+		dotContent += fmt.Sprintf("  %s -> %s;\n", dotQuote(link.from), dotQuote(link.to))
 	}
 
 	dotContent += "}\n"
@@ -135,6 +133,11 @@ func generateGraph(ctx context.Context, cfg *config.LoadedConfig) error {
 	if err := os.WriteFile(dotFile, []byte(dotContent), constants.FilePerm0644); err != nil {
 		return fmt.Errorf("failed to write DOT file: %w", err)
 	}
+	defer func() {
+		if err := os.Remove(dotFile); err != nil && !os.IsNotExist(err) {
+			fmt.Fprintf(os.Stderr, "Warning: failed to remove temporary DOT file: %v\n", err)
+		}
+	}()
 
 	// Generate graph image
 	outputPath := graphOutput
@@ -142,14 +145,14 @@ func generateGraph(ctx context.Context, cfg *config.LoadedConfig) error {
 		outputPath = filepath.Join(cfg.Paths.BaseDir, outputPath)
 	}
 
-	cmd := exec.Command("dot", "-T"+graphFormat, dotFile, "-o", outputPath)
+	dotCtx, cancel := context.WithTimeout(ctx, 60*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(dotCtx, "dot", "-T"+graphFormat, "-o", outputPath, dotFile)
 	if output, err := cmd.CombinedOutput(); err != nil {
+		if dotCtx.Err() == context.DeadlineExceeded {
+			return fmt.Errorf("graphviz timed out after 60s (graph may be too large)")
+		}
 		return fmt.Errorf("failed to generate graph: %w\n%s", err, output)
-	}
-
-	// Clean up DOT file
-	if err := os.Remove(dotFile); err != nil {
-		fmt.Fprintf(os.Stderr, "Warning: failed to remove temporary DOT file: %v\n", err)
 	}
 
 	fmt.Printf("✓ Graph generated: %s\n", outputPath)
@@ -180,56 +183,10 @@ func openGraph(path string) {
 	}
 }
 
-// sanitizeNodeID converts a node name to a valid DOT identifier.
-func sanitizeNodeID(name string) string {
-	// Replace problematic characters with underscores
-	// DOT doesn't like: | < > { } [ ] " \ and some others
-	replacer := strings.NewReplacer(
-		"|", "_",
-		"<", "_",
-		">", "_",
-		"{", "_",
-		"}", "_",
-		"[", "_",
-		"]", "_",
-		"\"", "_",
-		"\\", "_",
-		" ", "_",
-		"-", "_",
-		".", "_",
-		",", "_",
-		":", "_",
-		";", "_",
-		"(", "_",
-		")", "_",
-		"/", "_",
-		"&", "_",
-		"#", "_",
-		"@", "_",
-		"!", "_",
-		"?", "_",
-		"*", "_",
-		"+", "_",
-		"=", "_",
-		"%", "_",
-	)
-
-	sanitized := replacer.Replace(name)
-
-	// Ensure it starts with a letter or underscore
-	if len(sanitized) > 0 && !isLetter(sanitized[0]) && sanitized[0] != '_' {
-		sanitized = "n_" + sanitized
-	}
-
-	// If empty, use a default
-	if sanitized == "" {
-		sanitized = "node"
-	}
-
-	return sanitized
-}
-
-// isLetter checks if a byte is a letter.
-func isLetter(b byte) bool {
-	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z')
+// dotQuote returns name as a quoted DOT identifier. Quoting lets any note name
+// be used directly, including names that are DOT keywords (node, edge, graph)
+// or contain punctuation, and keeps distinct names from colliding.
+func dotQuote(name string) string {
+	escaped := strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(name)
+	return `"` + escaped + `"`
 }

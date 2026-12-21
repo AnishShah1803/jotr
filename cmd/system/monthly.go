@@ -22,6 +22,12 @@ var (
 	monthlyMonth int
 )
 
+func init() {
+	now := time.Now()
+	MonthlyCmd.Flags().IntVar(&monthlyYear, "year", now.Year(), "Year of the month to summarise")
+	MonthlyCmd.Flags().IntVar(&monthlyMonth, "month", int(now.Month()), "Month to summarise (1-12)")
+}
+
 var MonthlyCmd = &cobra.Command{
 	Use:   "monthly",
 	Short: "Generate monthly summary",

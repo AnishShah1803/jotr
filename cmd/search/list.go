@@ -61,7 +61,7 @@ func listRecentNotes(ctx context.Context, cfg *config.LoadedConfig) error {
 		return nil
 	}
 
-	fmt.Printf("Recent daily notes (last %d days):\n\n", recentNotesLimit)
+	fmt.Printf("Recent daily notes (last %s):\n\n", utils.Plural(recentNotesLimit, "day"))
 
 	today := time.Now()
 	foundCount := 0

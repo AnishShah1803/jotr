@@ -40,7 +40,7 @@ func displayStreakInfo(result services.StreakResult) {
 		fmt.Println("Current Streak: 0 days")
 		fmt.Println("💡 Create today's note to start a streak!")
 	} else {
-		fmt.Printf("Current Streak: %d days 🔥\n", result.CurrentStreak)
+		fmt.Printf("Current Streak: %s 🔥\n", utils.Plural(result.CurrentStreak, "day"))
 
 		if result.CurrentStreak == 1 {
 			fmt.Println("Keep it up! Write tomorrow to continue.")
@@ -53,7 +53,7 @@ func displayStreakInfo(result services.StreakResult) {
 		}
 	}
 
-	fmt.Printf("\nLongest Streak: %d days\n", result.LongestStreak)
+	fmt.Printf("\nLongest Streak: %s\n", utils.Plural(result.LongestStreak, "day"))
 	fmt.Printf("Total Notes: %d\n", result.TotalNotes)
 }
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -123,57 +124,21 @@ func TestShowCalendar_WithNotes(t *testing.T) {
 	}
 }
 
-func TestSanitizeNodeID_Basic(t *testing.T) {
+func TestDotQuote(t *testing.T) {
 	tests := []struct {
 		input    string
 		expected string
 	}{
-		{"simple", "simple"},
-		{"with spaces", "with_spaces"},
-		{"with-dash", "with_dash"},
-		{"with.dot", "with_dot"},
-		{"[[link]]", "__link__"},
-		{"", "node"},
+		{"simple", `"simple"`},
+		{"with spaces", `"with spaces"`},
+		{"node", `"node"`},
+		{`say "hi"`, `"say \"hi\""`},
+		{`back\slash`, `"back\\slash"`},
 	}
 
 	for _, tt := range tests {
-		result := sanitizeNodeID(tt.input)
-		if result != tt.expected && tt.input != "" {
-			t.Errorf("sanitizeNodeID(%q) = %q, want %q", tt.input, result, tt.expected)
-		}
-	}
-}
-
-func TestSanitizeNodeID_StartsWithNumber(t *testing.T) {
-	result := sanitizeNodeID("123note")
-	if len(result) == 0 {
-		t.Error("sanitizeNodeID should not return empty string")
-	}
-
-	if result[0] == '1' {
-		t.Error("sanitizeNodeID should prefix with 'n_' if starts with number")
-	}
-}
-
-func TestIsLetter(t *testing.T) {
-	tests := []struct {
-		input    byte
-		expected bool
-	}{
-		{'a', true},
-		{'z', true},
-		{'A', true},
-		{'Z', true},
-		{'0', false},
-		{' ', false},
-		{'-', false},
-		{'_', false},
-	}
-
-	for _, tt := range tests {
-		result := isLetter(tt.input)
-		if result != tt.expected {
-			t.Errorf("isLetter(%q) = %v, want %v", tt.input, result, tt.expected)
+		if got := dotQuote(tt.input); got != tt.expected {
+			t.Errorf("dotQuote(%q) = %s, want %s", tt.input, got, tt.expected)
 		}
 	}
 }
@@ -218,6 +183,39 @@ func TestGenerateGraph_WithLinks(t *testing.T) {
 	}
 }
 
+func TestGenerateGraph_WritesOutputFileWithFakeDot(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake dot shim is a POSIX shell script")
+	}
+
+	tmpDir := t.TempDir()
+	binDir := t.TempDir()
+	fakeDot := "#!/bin/sh\nwhile [ $# -gt 0 ]; do if [ \"$1\" = \"-o\" ]; then printf fake > \"$2\"; fi; shift; done\n"
+	if err := os.WriteFile(filepath.Join(binDir, "dot"), []byte(fakeDot), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+
+	cfg := createTestVisualConfig(t, tmpDir)
+	if err := os.WriteFile(filepath.Join(tmpDir, "Note1.md"), []byte("See [[Note2]].\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	graphOutput = "out.png"
+	graphFormat = "png"
+	if err := generateGraph(context.Background(), cfg); err != nil {
+		t.Fatalf("generateGraph() error = %v", err)
+	}
+
+	info, err := os.Stat(filepath.Join(tmpDir, "out.png"))
+	if err != nil {
+		t.Fatalf("expected output file: %v", err)
+	}
+	if info.IsDir() {
+		t.Fatal("output path is a directory, expected a file")
+	}
+}
+
 func TestOpenGraph_NoViewer(t *testing.T) {
 	tmpDir, err := os.MkdirTemp("", "jotr-graph-test-")
 	if err != nil {
@@ -227,4 +225,12 @@ func TestOpenGraph_NoViewer(t *testing.T) {
 
 	graphPath := filepath.Join(tmpDir, "nonexistent.png")
 	openGraph(graphPath)
+}
+
+func TestGraphFlagsRegistered(t *testing.T) {
+	for _, name := range []string{"output", "format"} {
+		if GraphCmd.Flags().Lookup(name) == nil {
+			t.Errorf("graph must register a --%s flag", name)
+		}
+	}
 }

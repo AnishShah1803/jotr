@@ -34,6 +34,8 @@ var rootCmd = &cobra.Command{
 It supports daily notes, task management, templates, search, and much more.
 
 When run without arguments, jotr launches an interactive REPL interface.`,
+	SilenceErrors: true,
+	SilenceUsage:  true,
 	PersistentPreRun: func(cmd *cobra.Command, args []string) {
 		verbose, _ := cmd.Flags().GetBool("verbose")
 		timeout, _ := cmd.Flags().GetDuration("timeout")

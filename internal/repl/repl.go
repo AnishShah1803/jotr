@@ -56,12 +56,15 @@ func (m *Model) executeCommandWithEditor(input string) (string, *notes.OpenInEdi
 	tmpRoot := *m.rootCmd
 	tmpRoot.Run = nil
 	tmpRoot.RunE = nil
-	tmpRoot.SetArgs(args)
 
 	// Reset any changed flags between REPL commands to prevent previous values
 	// from leaking into the next execution.  Find the target on the clone so the
 	// reset operates on the same command set that Execute will use.
 	subCmd, _, _ := tmpRoot.Find(args)
+	if subCmd != nil {
+		args = expandFlagAssignments(subCmd, args)
+	}
+	tmpRoot.SetArgs(args)
 	resetFlags := func(fs *pflag.FlagSet) {
 		fs.VisitAll(func(f *pflag.Flag) {
 			if f.Changed {
@@ -231,4 +234,31 @@ func LaunchREPL(ctx context.Context, cfg *config.LoadedConfig, rootCmd *cobra.Co
 
 	_, err := p.Run()
 	return err
+}
+
+// expandFlagAssignments rewrites "name=value" tokens into "--name" "value" when
+// cmd has a non-boolean flag called name. Other tokens, including positional
+// key=value arguments such as "frontmatter set note key=value", are untouched.
+func expandFlagAssignments(cmd *cobra.Command, args []string) []string {
+	if strings.Contains(cmd.Use, "=") {
+		return args
+	}
+	out := make([]string, 0, len(args))
+	for _, arg := range args {
+		key, value, found := strings.Cut(arg, "=")
+		if !found || key == "" || strings.HasPrefix(arg, "-") {
+			out = append(out, arg)
+			continue
+		}
+		flag := cmd.Flags().Lookup(key)
+		if flag == nil {
+			flag = cmd.InheritedFlags().Lookup(key)
+		}
+		if flag == nil || flag.Value.Type() == "bool" {
+			out = append(out, arg)
+			continue
+		}
+		out = append(out, "--"+key, value)
+	}
+	return out
 }
