@@ -88,10 +88,12 @@ Use the safe, interactive release script:
 
 #### 1. Update Version
 
-The release script automatically handles version updates using CalVer format:
+Versions follow `1.<month>.<patch>`: the first number is the year minus 2025, the second is the month, and the third is the patch number. For example, `v1.12.1` is the first patch release in December 2026.
+
+The release script bumps from the latest git tag (`v1.3.0` → `v1.4.0` for a minor release), so it will not produce a date-based version such as `v1.12.1`. To cut one, tag manually after the release commit is on `main`:
 
 - `v1.2.0` → `v1.2.1` (patch)
-- `v1.2.0` → `v1.3.0` (minor)  
+- `v1.2.0` → `v1.3.0` (minor)
 - `v1.2.0` → `v2.1.0` (major)
 
 #### 2. Safety Checks
@@ -111,6 +113,16 @@ git commit -m "🏷️ Release v1.2.0"
 git tag -a v1.2.0 -m "Release v1.2.0"  
 git push origin v1.2.0
 ```
+
+#### 3a. Manual Tag and Push
+
+```bash
+git checkout main && git pull origin main
+git tag -a v1.12.1 -m "Release v1.12.1"
+git push origin v1.12.1
+```
+
+Pushing a `v*` tag triggers `.github/workflows/release.yml`, which builds the binaries and creates the GitHub release.
 
 ### 3. Build Binaries
 

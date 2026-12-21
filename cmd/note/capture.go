@@ -16,6 +16,10 @@ import (
 
 var captureTask bool
 
+func init() {
+	CaptureCmd.Flags().BoolVar(&captureTask, "task", false, "Capture as a task")
+}
+
 var CaptureCmd = &cobra.Command{
 	Use:   "capture [text]",
 	Short: "Quick capture to daily note",

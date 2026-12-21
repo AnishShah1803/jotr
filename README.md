@@ -136,6 +136,7 @@ jotr summary                  # Review pending tasks
 # Capture ideas throughout the day  
 jotr capture "API design thoughts"
 jotr capture "Meeting notes - discuss Q4 planning"
+jotr capture --task "Follow up with Sam"   # Capture as a task
 
 # End of day review
 jotr stats                    # Check productivity metrics
@@ -152,29 +153,31 @@ jotr note rename "old name" "new name"  # Rename a note
 jotr note move "my note" work           # Move note to a subfolder
 jotr note delete "old note"             # Delete a note
 jotr note delete "old note" --force     # Delete without confirmation
+jotr read "My Note"                     # Print a note's contents (fuzzy match)
 jotr search "authentication"            # Find notes mentioning auth
 
 # Work with tags and links
 jotr tags find work          # Find all work-related notes
 jotr links outgoing MyNote   # Show outgoing wiki-links in a note
 jotr links backlinks MyNote  # Show all notes that link to MyNote
-jotr graph                   # Visualize note relationships
+jotr graph                   # Visualize note relationships (writes graph.png to your notes directory)
 ```
 
 ### Daily Notes
 
 ```bash
 jotr daily                              # Open today's daily note
-jotr daily append "Standup notes here"  # Append text without opening editor
-jotr daily prepend "Top of mind: ..."   # Prepend to today's note
+jotr daily append "Standup notes here"  # Append text without opening editor (creates today's note if missing)
+jotr daily prepend "Top of mind: ..."   # Prepend to today's note (creates it if missing)
 jotr daily read                         # Print today's note to stdout
-jotr daily --date 2024-01-15            # Work with a specific date
+jotr daily --yesterday                  # Work with yesterday's note
+jotr daily --date 2024-01-15            # Work with any past date (creates the note if missing)
 ```
 
 ### Frontmatter
 
 ```bash
-jotr frontmatter MyNote                   # Show all frontmatter fields
+jotr frontmatter list MyNote              # Show all frontmatter fields
 jotr frontmatter get MyNote status        # Get a specific field
 jotr frontmatter set MyNote status=done   # Set a field
 jotr frontmatter remove MyNote status     # Remove a field
@@ -224,7 +227,8 @@ Every task gets a unique identifier for precise cross-note tracking:
 Generate visual maps of your knowledge base:
 
 ```bash
-jotr graph                   # Generate DOT graph and open in default viewer
+jotr graph                   # Generate graph.png in your notes directory and open it
+jotr graph --output map.svg --format svg   # Custom output file (relative to notes directory) and format
 ```
 
 **Features:**
@@ -232,9 +236,8 @@ jotr graph                   # Generate DOT graph and open in default viewer
 - **DOT syntax output** - Standard Graphviz format
 - **Auto-sanitization** - Handles special characters safely  
 - **Link detection** - Shows note relationships
-- **Visual clustering** - Groups related content
 
-**Requirements:** Install `graphviz` package (see [Installation Guide](INSTALL.md))
+**Requirements:** Install `graphviz` package (see [Installation Guide](INSTALL.md)). Graph generation is stopped after 60 seconds if Graphviz doesn't finish, so very large vaults may need a smaller graph.
 
 ### Daily Note Templates
 
@@ -257,7 +260,7 @@ Task sections respect your configuration and provide consistent organization.
 
 ## Configuration
 
-jotr uses a JSON config at `~/.config/jotr/config.json`. Run `jotr configure` for interactive setup, or use flags for non-interactive configuration:
+jotr uses a JSON config at `~/.config/jotr/config.json`. Run `jotr configure` for interactive setup, or use flags for non-interactive configuration. Interactive setup must be run outside the REPL; inside the REPL, pass flags:
 
 ```bash
 jotr configure --base-dir ~/Notes --diary-dir Diary --todo-file todo
@@ -305,6 +308,8 @@ Example configuration:
 | `template` | Manage templates | `tmpl` |
 | `list` | List recent notes | `ls` |
 | `recents` | List recently modified notes | |
+| `read` | Print a note's contents | |
+| `monthly` | Generate a monthly summary of daily notes and tasks | `month` |
 | `bulk` | Bulk operations | |
 | `bookmark` | Bookmark notes for quick access | |
 | `configure` | Configuration wizard | `config`, `cfg` |
@@ -334,6 +339,24 @@ Example configuration:
 | `daily append [text]` | Append text to today's note |
 | `daily prepend [text]` | Prepend text to today's note |
 | `daily read` | Print today's note to stdout |
+
+**`template`**
+
+| Sub-command | Description |
+| ----------- | ----------- |
+| `template list` | List templates |
+| `template create [name]` | Create a template and open it in your editor |
+| `template edit` | Pick a template to edit |
+| `template delete [name]` | Delete a template (`--force` skips confirmation) |
+
+Templates live in `<base-dir>/templates` and must be named `<priority>-<category>-<name>.md` (for example `10-General-meeting.md`). `template create` uses this format. Files with other names are skipped with a warning.
+
+**`monthly`**
+
+| Flag | Description |
+| ---- | ----------- |
+| `--year N` | Year to summarise (default: current year) |
+| `--month N` | Month to summarise, 1–12 (default: current month) |
 
 **`links`**
 

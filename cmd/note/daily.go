@@ -30,7 +30,9 @@ var DailyCmd = &cobra.Command{
 			return err
 		}
 
-		dateOption.SetTargetDate()
+		if err := dateOption.SetTargetDate(); err != nil {
+			return err
+		}
 		opt := ensureDailyContentDate(&dateOption)
 
 		if len(args) > 0 {

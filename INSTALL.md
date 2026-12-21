@@ -221,7 +221,7 @@ jotr version
 You should see:
 
 ```
-jotr version 1.0.0
+jotr version v1.12.1
 ```
 
 ### 3. Run Configuration Wizard

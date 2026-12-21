@@ -77,6 +77,7 @@ var commandRegistry = []CommandDef{
 		Params: []ParamDef{
 			{Name: "--yesterday", Kind: ParamFlag},
 			{Name: "--today", Kind: ParamFlag},
+			{Name: "--date", Kind: ParamFlag},
 			{Name: "--path", Kind: ParamFlag},
 		},
 	},
@@ -215,7 +216,7 @@ var commandRegistry = []CommandDef{
 
 	// ── Alias ────────────────────────────────────────────────────────────────
 	{
-		Name:        "alias",
+		Name:        "bookmark",
 		Subcommands: []string{"add", "remove", "list", "resolve"},
 	},
 

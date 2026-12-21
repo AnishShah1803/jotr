@@ -1,6 +1,7 @@
 package options
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -12,6 +13,7 @@ type DateOption struct {
 	Yesterday bool
 	Today     bool
 	Date      time.Time
+	dateValue string
 }
 
 // OutputOption controls output formatting for search and list commands.
@@ -38,16 +40,30 @@ func NewDateOption() DateOption {
 	}
 }
 
-func (d *DateOption) SetTargetDate() {
+func (d *DateOption) SetTargetDate() error {
+	if d.dateValue != "" {
+		if d.Yesterday || d.Today {
+			return fmt.Errorf("--date cannot be combined with --yesterday or --today")
+		}
+		parsed, err := time.ParseInLocation("2006-01-02", d.dateValue, time.Local)
+		if err != nil {
+			return fmt.Errorf("invalid --date %q: use YYYY-MM-DD", d.dateValue)
+		}
+		d.Date = parsed
+		return nil
+	}
+
 	d.Date = time.Now()
 	if d.Yesterday {
 		d.Date = d.Date.AddDate(0, 0, -1)
 	}
+	return nil
 }
 
 func (d *DateOption) AddFlags(cmd *cobra.Command) {
 	cmd.Flags().BoolVar(&d.Yesterday, "yesterday", false, "Operate on yesterday's date")
 	cmd.Flags().BoolVar(&d.Today, "today", false, "Operate on today's date (default)")
+	cmd.Flags().StringVar(&d.dateValue, "date", "", "Operate on a specific date (YYYY-MM-DD)")
 }
 
 func NewOutputOption() OutputOption {

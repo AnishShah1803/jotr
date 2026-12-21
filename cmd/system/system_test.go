@@ -660,3 +660,11 @@ func TestScheduleFilePath(t *testing.T) {
 		t.Errorf("Expected schedule file path %s, got %s", expected, scheduleFile)
 	}
 }
+
+func TestMonthlyFlagsRegistered(t *testing.T) {
+	for _, name := range []string{"year", "month"} {
+		if MonthlyCmd.Flags().Lookup(name) == nil {
+			t.Errorf("monthly must register a --%s flag", name)
+		}
+	}
+}

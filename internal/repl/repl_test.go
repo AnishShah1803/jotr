@@ -1500,3 +1500,43 @@ func TestNoteOpenAndCreateAutofill(t *testing.T) {
 		t.Errorf("expected vault note completions after Tab on 'note open ', got %v", tabbedModel.completions)
 	}
 }
+
+func TestExecuteCommand_ValueFlagAssignmentSyntax(t *testing.T) {
+	root := &cobra.Command{Use: "jotr", SilenceErrors: true, SilenceUsage: true}
+	got := ""
+	list := &cobra.Command{
+		Use: "list",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			got = cmd.Flag("limit").Value.String()
+			return nil
+		},
+	}
+	list.Flags().Int("limit", 5, "")
+	root.AddCommand(list)
+
+	m := newTestModel(t, root)
+	m.executeCommand("list limit=2")
+	if got != "2" {
+		t.Fatalf("list limit=2 set --limit to %q, want 2", got)
+	}
+}
+
+func TestExecuteCommand_PositionalKeyValueUnchanged(t *testing.T) {
+	root := &cobra.Command{Use: "jotr", SilenceErrors: true, SilenceUsage: true}
+	var gotArgs []string
+	set := &cobra.Command{
+		Use: "set [note] key=value",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			gotArgs = args
+			return nil
+		},
+	}
+	set.Flags().String("type", "", "")
+	root.AddCommand(set)
+
+	m := newTestModel(t, root)
+	m.executeCommand("set alpha type=number")
+	if len(gotArgs) != 2 || gotArgs[1] != "type=number" {
+		t.Fatalf("positional key=value args = %v, want [alpha type=number]", gotArgs)
+	}
+}

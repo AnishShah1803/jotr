@@ -37,7 +37,7 @@ func runCreate(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to create template directory: %w", err)
 	}
 
-	templatePath := filepath.Join(cfg.TemplatesPath, name+".md")
+	templatePath := filepath.Join(cfg.TemplatesPath, "10-General-"+name+".md")
 
 	if utils.FileExists(templatePath) {
 		return fmt.Errorf("template already exists: %s", name)
