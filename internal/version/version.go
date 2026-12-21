@@ -17,21 +17,16 @@ var BuildTime = "unknown"
 
 func getCurrentVersion() string {
 	if Version != "dev" {
+		if strings.HasPrefix(Version, "v") {
+			return Version
+		}
 		return "v" + Version
 	}
 
 	now := time.Now()
 	yearInDev := now.Year() - 2025
 
-	calVer := fmt.Sprintf("v%d.%d.0-dev", yearInDev, now.Month())
-
-	if latestVersion, err := getLatestReleaseVersion(); err == nil {
-		if isNewerVersion(latestVersion, calVer) {
-			return latestVersion
-		}
-	}
-
-	return calVer
+	return fmt.Sprintf("v%d.%d.0-dev", yearInDev, now.Month())
 }
 
 func getLatestReleaseVersion() (string, error) {

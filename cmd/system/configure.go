@@ -308,6 +308,10 @@ func runConfigWithFlags(baseDir, diaryDir, todoFile, pdpFile string) error {
 }
 
 func runConfigInteractive(cmd *cobra.Command) error {
+	if utils.IsReplMode() {
+		return fmt.Errorf("cannot run interactive configure in REPL mode: provide flags (e.g., 'configure --base-dir ~/Notes') or run 'jotr configure' outside the REPL")
+	}
+
 	// Detect existing notes directory
 	detectedBaseDir := detectExistingNotesDir()
 

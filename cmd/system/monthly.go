@@ -128,5 +128,5 @@ func generateMonthlySummary(ctx context.Context, cfg *config.LoadedConfig) error
 	fmt.Printf("  %d daily notes\n", len(validNotes))
 
 	// Open in editor
-	return notes.OpenInEditor(summaryPath)
+	return notes.OpenInEditorWithContext(ctx, summaryPath)
 }

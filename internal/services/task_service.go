@@ -547,14 +547,15 @@ type ArchiveResult struct {
 }
 
 type CreateTaskOptions struct {
-	DiaryPath   string
-	TodoPath    string
-	StatePath   string
-	Text        string
-	Section     string
-	Priority    string
-	Tags        []string
-	LockTimeout time.Duration
+	DiaryPath         string
+	TodoPath          string
+	StatePath         string
+	DailyNoteSections []string
+	Text              string
+	Section           string
+	Priority          string
+	Tags              []string
+	LockTimeout       time.Duration
 }
 
 type CreateTaskResult struct {
@@ -751,10 +752,12 @@ func (s *TaskService) CreateTask(ctx context.Context, opts CreateTaskOptions) (*
 	}
 	tasks.EnsureTaskID(&newTask)
 
-	if !utils.FileExists(dailyPath) {
-		if err := notes.CreateDailyNote(ctx, dailyPath, []string{"Tasks"}, time.Now()); err != nil {
-			return nil, fmt.Errorf("failed to create daily note: %w", err)
-		}
+	sections := opts.DailyNoteSections
+	if len(sections) == 0 {
+		sections = []string{"Tasks"}
+	}
+	if _, err := notes.EnsureDailyNoteAtPath(ctx, dailyPath, sections, time.Now()); err != nil {
+		return nil, fmt.Errorf("failed to create daily note: %w", err)
 	}
 	if err := s.appendTaskToDailyNote(ctx, dailyPath, newTask); err != nil {
 		return nil, err

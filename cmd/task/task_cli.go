@@ -667,12 +667,13 @@ func RunTaskAdd(ctx context.Context, cfg *config.LoadedConfig, text, priority st
 	taskService := services.NewTaskService()
 	priority = normalizePriority(priority)
 	result, err := taskService.CreateTask(ctx, services.CreateTaskOptions{
-		DiaryPath: cfg.DiaryPath,
-		TodoPath:  cfg.TodoPath,
-		StatePath: cfg.StatePath,
-		Text:      strings.TrimSpace(text),
-		Priority:  strings.TrimSpace(priority),
-		Tags:      tags,
+		DiaryPath:         cfg.DiaryPath,
+		TodoPath:          cfg.TodoPath,
+		StatePath:         cfg.StatePath,
+		DailyNoteSections: cfg.Format.DailyNoteSections,
+		Text:              strings.TrimSpace(text),
+		Priority:          strings.TrimSpace(priority),
+		Tags:              tags,
 	})
 	if err != nil {
 		return "", err

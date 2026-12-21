@@ -914,3 +914,34 @@ func TestDeleteNoteReplModeWithoutQuery(t *testing.T) {
 		t.Errorf("deleteNoteWithReader() error = %v, want message containing 'requires a <query> argument'", err)
 	}
 }
+
+func TestRelativePathMatching_PickNoteAndFindNoteByName(t *testing.T) {
+	tmpDir := t.TempDir()
+	cfg := createTestConfig(t, tmpDir)
+
+	for _, rel := range []string{"work/note.md", "personal/note.md"} {
+		full := filepath.Join(tmpDir, rel)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte("# Note\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	picked, err := pickNote(context.Background(), cfg, "work/note.md", newMockReader())
+	if err != nil {
+		t.Fatalf("pickNote(work/note.md) error = %v", err)
+	}
+	if picked != filepath.Join(tmpDir, "work/note.md") {
+		t.Errorf("pickNote = %q, want %q", picked, filepath.Join(tmpDir, "work/note.md"))
+	}
+
+	found, err := findNoteByName(context.Background(), cfg, "personal/note.md")
+	if err != nil {
+		t.Fatalf("findNoteByName(personal/note.md) error = %v", err)
+	}
+	if found != filepath.Join(tmpDir, "personal/note.md") {
+		t.Errorf("findNoteByName = %q, want %q", found, filepath.Join(tmpDir, "personal/note.md"))
+	}
+}

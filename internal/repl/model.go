@@ -3,6 +3,7 @@ package repl
 import (
 	"context"
 	"fmt"
+	"os/exec"
 	"strconv"
 	"strings"
 	"time"
@@ -150,24 +151,53 @@ func NewModel(ctx context.Context, cfg *config.LoadedConfig, rootCmd *cobra.Comm
 		quitting:            false,
 		completions:         []string{},
 		selectedIdx:         0,
-		streakResult:        services.CalculateStreak(cfg),
 		taskAddPromptValues: make([]string, 0, 3),
 	}
 
 	return m
 }
 
+type streakLoadedMsg struct {
+	result services.StreakResult
+}
+
 func (m Model) Init() tea.Cmd {
-	return tea.Batch(
+	cmds := []tea.Cmd{
 		textinput.Blink,
 		tea.ClearScreen,
-	)
+	}
+	if m.config != nil {
+		cfg := m.config
+		cmds = append(cmds, func() tea.Msg {
+			return streakLoadedMsg{result: services.CalculateStreak(cfg)}
+		})
+	}
+	return tea.Batch(cmds...)
+}
+
+type editorFinishedMsg struct {
+	command string
+	err     error
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 
 	switch msg := msg.(type) {
+	case streakLoadedMsg:
+		m.streakResult = msg.result
+		return m, nil
+
+	case editorFinishedMsg:
+		if msg.err != nil {
+			m.appendTranscript(msg.command, fmt.Sprintf("Error: %v", msg.err))
+		}
+		if m.config != nil {
+			m.streakResult = services.CalculateStreak(m.config)
+		}
+		m.autocomplete.InvalidateVaultCache()
+		return m, nil
+
 	case tea.WindowSizeMsg:
 		wasReady := m.ready
 		m.width = msg.Width
@@ -211,6 +241,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					m.clearCompletionState()
 					if err != nil {
 						m.appendTranscript("task add", fmt.Sprintf("Error: %v", err))
+					} else if m.config != nil {
+						m.streakResult = services.CalculateStreak(m.config)
 					}
 					return m, nil
 				}
@@ -356,8 +388,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.startTaskPrompt(input) {
 				return m, nil
 			}
-			cmdOutput := m.executeCommand(input)
+			cmdOutput, editorReq := m.executeCommandWithEditor(input)
 			m.appendTranscript(input, cmdOutput)
+			if m.config != nil && (input == "daily" || input == "d" ||
+				strings.HasPrefix(input, "daily ") || strings.HasPrefix(input, "d ") ||
+				strings.HasPrefix(input, "capture ") || strings.HasPrefix(input, "cap ")) {
+				m.streakResult = services.CalculateStreak(m.config)
+				m.autocomplete.InvalidateVaultCache()
+			} else if strings.HasPrefix(input, "note ") || strings.HasPrefix(input, "n ") {
+				m.autocomplete.InvalidateVaultCache()
+			}
 
 			m.textInput.SetValue("")
 			m.textInput.CursorStart()
@@ -365,6 +405,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 			if m.quitting {
 				return m, tea.Quit
+			}
+			if editorReq != nil {
+				c := exec.Command(editorReq.Editor, editorReq.Path)
+				return m, tea.ExecProcess(c, func(err error) tea.Msg {
+					return editorFinishedMsg{
+						command: input,
+						err:     err,
+					}
+				})
 			}
 			return m, nil
 
@@ -434,7 +483,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 				subCommands := m.autocomplete.GetSubCommands(selected)
 
-				if subCommands != nil {
+				if subCommands != nil || m.autocomplete.SupportsPositionalCompletions(selected) {
 					m.textInput.SetValue(selected + " ")
 				} else {
 					m.textInput.SetValue(selected)
@@ -877,12 +926,12 @@ func (m *Model) ensureTaskListContext(includeCompleted bool) error {
 
 func (m *Model) updateCompletions() {
 	value := m.textInput.Value()
-	fields := strings.Fields(value)
+	fields := parseInput(value)
 
 	var newCompletions []string
-	if value == "" {
+	if value == "" || len(fields) == 0 {
 		newCompletions = m.autocomplete.GetAllCommands()
-	} else if len(fields) == 1 {
+	} else if len(fields) == 1 && !strings.HasSuffix(value, " ") {
 		cmdName := fields[0]
 		prefixMatches := m.autocomplete.GetCompletions(cmdName)
 		if m.autocomplete.IsCommand(cmdName) && len(prefixMatches) == 1 {
@@ -992,10 +1041,28 @@ func (m *Model) getCompletionsForInput(fields []string, hasTrailingSpace bool) [
 		}
 	}
 	if !partialIsParam && len(usedParams) == 0 {
+		if len(cmdFields) == 3 && m.autocomplete.resolvePath(strings.Join(cmdFields[:2], " ")) == "note move" {
+			if dirs := m.autocomplete.GetVaultDirCompletions(m.config, partial); len(dirs) > 0 {
+				committedPrefix := m.autocomplete.resolvePath(strings.Join(cmdFields[:2], " ")) + " " + quoteIfSpaces(cmdFields[2])
+				result := make([]string, 0, len(dirs))
+				for _, d := range dirs {
+					result = append(result, committedPrefix+" "+d)
+				}
+				return result
+			}
+		}
 		if hasTrailingSpace {
 			subs := m.autocomplete.GetSubCommands(cmdPath)
 			if subs != nil {
 				return subs
+			}
+			if pos := m.autocomplete.GetPositionalCompletions(cmdPath, "", m.config); len(pos) > 0 {
+				resolvedCmd := m.autocomplete.resolvePath(cmdPath)
+				result := make([]string, 0, len(pos))
+				for _, c := range pos {
+					result = append(result, resolvedCmd+" "+c)
+				}
+				return result
 			}
 			// cmdPath may be a leaf subcommand — fall through to param lookup.
 			// Only echo the leaf if there are no params registered.
@@ -1008,6 +1075,14 @@ func (m *Model) getCompletionsForInput(fields []string, hasTrailingSpace bool) [
 				}
 			}
 		} else {
+			if pos := m.autocomplete.GetPositionalCompletions(cmdPath, partial, m.config); len(pos) > 0 {
+				resolvedCmd := m.autocomplete.resolvePath(cmdPath)
+				result := make([]string, 0, len(pos))
+				for _, c := range pos {
+					result = append(result, resolvedCmd+" "+c)
+				}
+				return result
+			}
 			subs := m.autocomplete.GetSubCommandCompletions(cmdPath, partial)
 			if subs != nil {
 				return subs
