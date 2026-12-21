@@ -25,6 +25,29 @@ type Note struct {
 	Content  string
 }
 
+var replEditorHook func(editor, path string)
+
+// RegisterReplEditorHook sets a callback invoked by OpenInEditorWithContext in
+// REPL mode instead of running the editor synchronously, and returns a restore
+// function.
+func RegisterReplEditorHook(fn func(editor, path string)) func() {
+	prev := replEditorHook
+	replEditorHook = fn
+	return func() {
+		replEditorHook = prev
+	}
+}
+
+// OpenInEditorRequest describes a deferred editor launch requested in REPL mode.
+type OpenInEditorRequest struct {
+	Editor string
+	Path   string
+}
+
+func (r *OpenInEditorRequest) Error() string {
+	return fmt.Sprintf("open %s in %s", r.Path, r.Editor)
+}
+
 // OpenInEditor opens a file in the user's preferred editor.
 // Note: External edits via this function do not automatically update the search index.
 // Run 'jotr index sync' to sync external modifications.
@@ -45,10 +68,19 @@ func OpenInEditorWithContext(ctx context.Context, path string) error {
 		return fmt.Errorf("invalid editor: %w", err)
 	}
 
-	cmd := exec.Command(editor, path)
-	if !utils.IsReplMode() {
-		cmd.Stdin = os.Stdin
+	if utils.IsReplMode() {
+		if replEditorHook != nil {
+			replEditorHook(editor, path)
+			return nil
+		}
+		return &OpenInEditorRequest{
+			Editor: editor,
+			Path:   path,
+		}
 	}
+
+	cmd := exec.Command(editor, path)
+	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 
@@ -147,8 +179,15 @@ func UpdateIndex(ctx context.Context, path string, content string) error {
 	if err != nil {
 		return nil
 	}
+	return UpdateIndexWithBaseDir(ctx, cfg.Paths.BaseDir, path, content)
+}
 
-	indexPath := search.GetIndexPath(cfg.Paths.BaseDir)
+func UpdateIndexWithBaseDir(ctx context.Context, baseDir, path, content string) error {
+	if baseDir == "" {
+		return nil
+	}
+
+	indexPath := search.GetIndexPath(baseDir)
 
 	if _, err := os.Stat(indexPath); err != nil {
 		return nil
@@ -199,7 +238,7 @@ func FindNotes(ctx context.Context, dir string) ([]string, error) {
 		default:
 		}
 
-		if d.IsDir() && d.Name() == ".jotr" {
+		if d.IsDir() && path != dir && strings.HasPrefix(d.Name(), ".") {
 			return filepath.SkipDir
 		}
 
@@ -287,6 +326,10 @@ func BuildDailyNotePath(diaryDir string, date time.Time) string {
 
 // CreateDailyNote creates a daily note with template with context support.
 func CreateDailyNote(ctx context.Context, notePath string, sections []string, date time.Time) error {
+	return createDailyNoteWithBaseDir(ctx, "", notePath, sections, date)
+}
+
+func createDailyNoteWithBaseDir(ctx context.Context, baseDir, notePath string, sections []string, date time.Time) error {
 	select {
 	case <-ctx.Done():
 		return ctx.Err()
@@ -308,7 +351,11 @@ func CreateDailyNote(ctx context.Context, notePath string, sections []string, da
 		return err
 	}
 
-	if err := UpdateIndex(ctx, notePath, content); err != nil {
+	if baseDir != "" {
+		if err := UpdateIndexWithBaseDir(ctx, baseDir, notePath, content); err != nil {
+			return fmt.Errorf("failed to update index for daily note: %w", err)
+		}
+	} else if err := UpdateIndex(ctx, notePath, content); err != nil {
 		return fmt.Errorf("failed to update index for daily note: %w", err)
 	}
 
@@ -318,6 +365,32 @@ func CreateDailyNote(ctx context.Context, notePath string, sections []string, da
 // BuildDailyNoteSections returns the sections list for a daily note from config.
 func BuildDailyNoteSections(cfg *config.LoadedConfig) []string {
 	return cfg.Format.DailyNoteSections
+}
+
+// EnsureDailyNote creates the daily note for date if it does not exist yet.
+func EnsureDailyNote(ctx context.Context, cfg *config.LoadedConfig, date time.Time) (string, bool, error) {
+	notePath := BuildDailyNotePath(cfg.DiaryPath, date)
+	created, err := ensureDailyNoteAtPathWithBaseDir(ctx, cfg.Paths.BaseDir, notePath, BuildDailyNoteSections(cfg), date)
+	return notePath, created, err
+}
+
+// EnsureDailyNoteAtPath creates a daily note at notePath if it does not exist yet.
+func EnsureDailyNoteAtPath(ctx context.Context, notePath string, sections []string, date time.Time) (bool, error) {
+	return ensureDailyNoteAtPathWithBaseDir(ctx, "", notePath, sections, date)
+}
+
+func ensureDailyNoteAtPathWithBaseDir(ctx context.Context, baseDir, notePath string, sections []string, date time.Time) (bool, error) {
+	_, err := os.Stat(notePath)
+	if err == nil {
+		return false, nil
+	}
+	if !os.IsNotExist(err) {
+		return false, err
+	}
+	if err := createDailyNoteWithBaseDir(ctx, baseDir, notePath, sections, date); err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // GetRecentDailyNotes gets the most recent daily notes with context support.

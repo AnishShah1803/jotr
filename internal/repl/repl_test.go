@@ -18,6 +18,7 @@ import (
 	taskcmd "github.com/AnishShah1803/jotr/cmd/task"
 	"github.com/AnishShah1803/jotr/internal/config"
 	"github.com/AnishShah1803/jotr/internal/notes"
+	"github.com/AnishShah1803/jotr/internal/services"
 	"github.com/AnishShah1803/jotr/internal/state"
 	"github.com/AnishShah1803/jotr/internal/tasks"
 )
@@ -1292,4 +1293,210 @@ func TestGetPathCompletions(t *testing.T) {
 			t.Errorf("expected no completions for nonexistent path, got %v", got)
 		}
 	})
+}
+
+func TestExecuteCommandWithEditor_InReplMode(t *testing.T) {
+	t.Setenv("JOTR_REPL_MODE", "true")
+	t.Setenv("EDITOR", "true")
+
+	notePath := filepath.Join(t.TempDir(), "2026-12-21.md")
+
+	root := &cobra.Command{Use: "jotr"}
+	root.AddCommand(&cobra.Command{
+		Use: "daily",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			fmt.Printf("✓ Created: %s\n", notePath)
+			return notes.OpenInEditorWithContext(cmd.Context(), notePath)
+		},
+	})
+
+	m := NewModel(context.Background(), &config.LoadedConfig{}, root)
+
+	out, req := m.executeCommandWithEditor("daily")
+	if req == nil {
+		t.Fatalf("expected non-nil OpenInEditorRequest, got nil (out=%q)", out)
+	}
+	if req.Path != notePath {
+		t.Errorf("req.Path = %q, want %q", req.Path, notePath)
+	}
+	if req.Editor != "true" {
+		t.Errorf("req.Editor = %q, want %q", req.Editor, "true")
+	}
+	if strings.Contains(out, "Error:") {
+		t.Errorf("expected no Error prefix in output, got %q", out)
+	}
+	if !strings.Contains(out, "Created:") {
+		t.Errorf("expected Created output to be preserved, got %q", out)
+	}
+}
+
+func TestModelUpdate_DailyLaunchesExecProcess(t *testing.T) {
+	t.Setenv("JOTR_REPL_MODE", "true")
+	t.Setenv("EDITOR", "true")
+
+	notePath := filepath.Join(t.TempDir(), "2026-12-21.md")
+
+	root := &cobra.Command{Use: "jotr"}
+	root.AddCommand(&cobra.Command{
+		Use: "daily",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return notes.OpenInEditorWithContext(cmd.Context(), notePath)
+		},
+	})
+
+	m := NewModel(context.Background(), &config.LoadedConfig{}, root)
+	m.textInput.SetValue("daily")
+
+	updated, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	if cmd == nil {
+		t.Fatal("expected tea.ExecProcess cmd to be returned, got nil")
+	}
+
+	nextModel := updated.(Model)
+	if nextModel.textInput.Value() != "" {
+		t.Errorf("expected textInput to be cleared, got %q", nextModel.textInput.Value())
+	}
+
+	for _, entry := range nextModel.transcript {
+		if strings.Contains(entry.output, "Error:") {
+			t.Errorf("unexpected Error in transcript: %q", entry.output)
+		}
+	}
+
+	updatedAfterErr, _ := nextModel.Update(editorFinishedMsg{
+		command: "daily",
+		err:     fmt.Errorf("exit status 1"),
+	})
+	errModel := updatedAfterErr.(Model)
+	if len(errModel.transcript) == 0 || !strings.Contains(errModel.transcript[len(errModel.transcript)-1].output, "Error: exit status 1") {
+		t.Errorf("expected editorFinishedMsg error in transcript, got %+v", errModel.transcript)
+	}
+}
+
+func TestNoteOpenAndCreateAutofill(t *testing.T) {
+	base := t.TempDir()
+	for _, dir := range []string{"work", "personal", "work/projects", ".git"} {
+		if err := os.MkdirAll(filepath.Join(base, dir), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, f := range []string{"root.md", "work/alpha.md", "work/projects/my plan.md", ".git/config"} {
+		if err := os.WriteFile(filepath.Join(base, f), []byte("# Note\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	cfg := &config.LoadedConfig{}
+	cfg.Paths.BaseDir = base
+
+	root := &cobra.Command{Use: "jotr"}
+	noteCmd := &cobra.Command{Use: "note", Aliases: []string{"n"}}
+	noteCmd.AddCommand(&cobra.Command{Use: "open"}, &cobra.Command{Use: "create"})
+	root.AddCommand(noteCmd)
+
+	m := NewModel(context.Background(), cfg, root)
+
+	m.textInput.SetValue("note open ")
+	m.updateCompletions()
+	wantOpen := []string{
+		"note open root.md",
+		"note open work/alpha.md",
+		`note open "work/projects/my plan.md"`,
+	}
+	if !slices.Equal(m.completions, wantOpen) {
+		t.Errorf("completions for 'note open ' = %v, want %v", m.completions, wantOpen)
+	}
+
+	m.textInput.SetValue("n open alp")
+	m.updateCompletions()
+	if !slices.Equal(m.completions, []string{"note open work/alpha.md"}) {
+		t.Errorf("completions for 'n open alp' = %v, want [note open work/alpha.md]", m.completions)
+	}
+
+	m.textInput.SetValue("note create ")
+	m.updateCompletions()
+	wantCreate := []string{
+		"note create personal",
+		"note create work",
+		"note create work/projects",
+	}
+	if !slices.Equal(m.completions, wantCreate) {
+		t.Errorf("completions for 'note create ' = %v, want %v", m.completions, wantCreate)
+	}
+
+	m.textInput.SetValue("n create pro")
+	m.updateCompletions()
+	if !slices.Equal(m.completions, []string{"note create work/projects"}) {
+		t.Errorf("completions for 'n create pro' = %v, want [note create work/projects]", m.completions)
+	}
+
+	readCmd := &cobra.Command{Use: "read"}
+	noteCmd.AddCommand(&cobra.Command{Use: "delete"}, &cobra.Command{Use: "rename"}, &cobra.Command{Use: "move"})
+	root.AddCommand(readCmd)
+	m = NewModel(context.Background(), cfg, root)
+
+	m.textInput.SetValue("read ")
+	m.updateCompletions()
+	wantRead := []string{
+		"read root.md",
+		"read work/alpha.md",
+		`read "work/projects/my plan.md"`,
+	}
+	if !slices.Equal(m.completions, wantRead) {
+		t.Errorf("completions for 'read ' = %v, want %v", m.completions, wantRead)
+	}
+
+	m.textInput.SetValue("note delete alp")
+	m.updateCompletions()
+	if !slices.Equal(m.completions, []string{"note delete work/alpha.md"}) {
+		t.Errorf("completions for 'note delete alp' = %v, want [note delete work/alpha.md]", m.completions)
+	}
+
+	m.textInput.SetValue("note rename alp")
+	m.updateCompletions()
+	if !slices.Equal(m.completions, []string{"note rename work/alpha.md"}) {
+		t.Errorf("completions for 'note rename alp' = %v, want [note rename work/alpha.md]", m.completions)
+	}
+
+	m.textInput.SetValue("note move work/alpha.md per")
+	m.updateCompletions()
+	if !slices.Equal(m.completions, []string{"note move work/alpha.md personal"}) {
+		t.Errorf("completions for 'note move work/alpha.md per' = %v, want [note move work/alpha.md personal]", m.completions)
+	}
+
+	m.textInput.SetValue(`note move "work/projects/my plan.md" per`)
+	m.updateCompletions()
+	if !slices.Equal(m.completions, []string{`note move "work/projects/my plan.md" personal`}) {
+		t.Errorf("completions for quoted note move = %v, want [note move \"work/projects/my plan.md\" personal]", m.completions)
+	}
+
+	if err := os.WriteFile(filepath.Join(base, "work/beta.md"), []byte("# Beta\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m.textInput.SetValue("note open bet")
+	m.updateCompletions()
+	if slices.Contains(m.completions, "note open work/beta.md") {
+		t.Errorf("expected cached completions to not include beta.md before invalidation, got %v", m.completions)
+	}
+	m.autocomplete.InvalidateVaultCache()
+	m.updateCompletions()
+	if !slices.Equal(m.completions, []string{"note open work/beta.md"}) {
+		t.Errorf("expected beta.md after InvalidateVaultCache, got %v", m.completions)
+	}
+
+	updatedStreak, _ := m.Update(streakLoadedMsg{result: services.StreakResult{CurrentStreak: 7}})
+	if updatedStreak.(Model).streakResult.CurrentStreak != 7 {
+		t.Errorf("expected streakLoadedMsg to update streakResult to 7, got %d", updatedStreak.(Model).streakResult.CurrentStreak)
+	}
+
+	m.textInput.SetValue("note o")
+	m.updateCompletions()
+	tabbed, _ := m.Update(tea.KeyMsg{Type: tea.KeyTab})
+	tabbedModel := tabbed.(Model)
+	if tabbedModel.textInput.Value() != "note open " {
+		t.Errorf("Tab on 'note o' = %q, want %q", tabbedModel.textInput.Value(), "note open ")
+	}
+	if !slices.Contains(tabbedModel.completions, "note open root.md") {
+		t.Errorf("expected vault note completions after Tab on 'note open ', got %v", tabbedModel.completions)
+	}
 }

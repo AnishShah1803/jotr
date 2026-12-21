@@ -39,6 +39,7 @@ func NewDateOption() DateOption {
 }
 
 func (d *DateOption) SetTargetDate() {
+	d.Date = time.Now()
 	if d.Yesterday {
 		d.Date = d.Date.AddDate(0, 0, -1)
 	}

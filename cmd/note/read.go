@@ -101,11 +101,13 @@ func findNoteByName(ctx context.Context, cfg *config.LoadedConfig, query string)
 	for _, notePath := range allNotes {
 		name := strings.ToLower(filepath.Base(notePath))
 		nameWithoutExt := strings.TrimSuffix(name, filepath.Ext(name))
+		rel := strings.ToLower(filepath.ToSlash(relPath(cfg.Paths.BaseDir, notePath)))
+		relWithoutExt := strings.TrimSuffix(rel, filepath.Ext(rel))
 
-		if name == query || nameWithoutExt == query {
+		if name == query || nameWithoutExt == query || rel == query || relWithoutExt == query {
 			return notePath, nil
 		}
-		if strings.Contains(name, query) {
+		if strings.Contains(name, query) || strings.Contains(rel, query) {
 			matches = append(matches, notePath)
 		}
 	}

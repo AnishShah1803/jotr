@@ -282,7 +282,12 @@ func pickNote(ctx context.Context, cfg *config.LoadedConfig, query string, reade
 	if query != "" {
 		ql := strings.ToLower(query)
 		for _, p := range allNotes {
-			if strings.Contains(strings.ToLower(filepath.Base(p)), ql) {
+			base := strings.ToLower(filepath.Base(p))
+			rel := strings.ToLower(filepath.ToSlash(relPath(cfg.Paths.BaseDir, p)))
+			if rel == ql || base == ql {
+				return p, nil
+			}
+			if strings.Contains(base, ql) || strings.Contains(rel, ql) {
 				matches = append(matches, p)
 			}
 		}

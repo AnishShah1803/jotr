@@ -11,6 +11,7 @@ import (
 	"github.com/AnishShah1803/jotr/internal/config"
 	"github.com/AnishShah1803/jotr/internal/constants"
 	"github.com/AnishShah1803/jotr/internal/notes"
+	"github.com/AnishShah1803/jotr/internal/options"
 	"github.com/AnishShah1803/jotr/internal/utils"
 )
 
@@ -455,5 +456,58 @@ func TestOpenInEditor_ErrorMessageClarity(t *testing.T) {
 
 	if !hasSolution {
 		t.Errorf("Error message should provide a solution, got: %s", errorMsg)
+	}
+}
+
+func TestDailyAppendAndPrepend_AutoCreateMissingDaily(t *testing.T) {
+	tmpDir := t.TempDir()
+	cfg := createTestConfigForDaily(t, tmpDir)
+	date := time.Date(2026, 12, 21, 0, 0, 0, 0, time.UTC)
+	dateOpt := &options.DateOption{Date: date}
+
+	if err := appendDailyNote(context.Background(), cfg, []string{"appended line"}, dateOpt); err != nil {
+		t.Fatalf("appendDailyNote() error = %v", err)
+	}
+
+	notePath := notes.BuildDailyNotePath(cfg.DiaryPath, date)
+	contentBytes, err := os.ReadFile(notePath)
+	if err != nil {
+		t.Fatalf("expected daily note to be created at %s: %v", notePath, err)
+	}
+	if !strings.Contains(string(contentBytes), "appended line") {
+		t.Errorf("expected appended line in note, got:\n%s", string(contentBytes))
+	}
+
+	date2 := time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
+	dateOpt2 := &options.DateOption{Date: date2}
+	if err := prependDailyNote(context.Background(), cfg, []string{"prepended line"}, dateOpt2); err != nil {
+		t.Fatalf("prependDailyNote() error = %v", err)
+	}
+
+	notePath2 := notes.BuildDailyNotePath(cfg.DiaryPath, date2)
+	contentBytes2, err := os.ReadFile(notePath2)
+	if err != nil {
+		t.Fatalf("expected daily note to be created at %s: %v", notePath2, err)
+	}
+	if !strings.Contains(string(contentBytes2), "prepended line") {
+		t.Errorf("expected prepended line in note, got:\n%s", string(contentBytes2))
+	}
+}
+
+func TestDateOption_SetTargetDateResetsBetweenCalls(t *testing.T) {
+	opt := options.NewDateOption()
+	opt.Yesterday = true
+	opt.SetTargetDate()
+
+	expectedYesterday := time.Now().AddDate(0, 0, -1).Format("2006-01-02")
+	if got := opt.Date.Format("2006-01-02"); got != expectedYesterday {
+		t.Fatalf("first SetTargetDate() with Yesterday=true = %s, want %s", got, expectedYesterday)
+	}
+
+	opt.Yesterday = false
+	opt.SetTargetDate()
+	expectedToday := time.Now().Format("2006-01-02")
+	if got := opt.Date.Format("2006-01-02"); got != expectedToday {
+		t.Fatalf("second SetTargetDate() with Yesterday=false = %s, want %s", got, expectedToday)
 	}
 }

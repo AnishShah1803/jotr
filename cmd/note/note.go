@@ -28,19 +28,32 @@ var NoteCmd = &cobra.Command{
 }
 
 var noteCreateCmd = &cobra.Command{
-	Use:   "create [type]",
+	Use:   "create [type] [name]",
 	Short: "Create a new note",
-	Args:  cobra.MaximumNArgs(1),
+	Args:  cobra.MaximumNArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg, err := config.LoadWithContext(cmd.Context(), "")
 		if err != nil {
 			return err
 		}
-		noteType := ""
-		if len(args) > 0 {
-			noteType = args[0]
+		switch len(args) {
+		case 2:
+			return createNoteWithName(cmd.Context(), cfg, args[0], args[1])
+		case 1:
+			if utils.IsReplMode() {
+				arg := strings.TrimSpace(args[0])
+				if info, statErr := os.Stat(filepath.Join(cfg.Paths.BaseDir, arg)); statErr == nil && info.IsDir() {
+					return fmt.Errorf("provide note name: 'note create %s <name>'", arg)
+				}
+				return createNoteWithName(cmd.Context(), cfg, "", arg)
+			}
+			return createNote(cmd.Context(), cfg, args[0])
+		default:
+			if utils.IsReplMode() {
+				return fmt.Errorf("provide note name: 'note create [folder] <name>'")
+			}
+			return createNote(cmd.Context(), cfg, "")
 		}
-		return createNote(cmd.Context(), cfg, noteType)
 	},
 }
 
@@ -184,6 +197,13 @@ func createNoteWithReader(ctx context.Context, cfg *config.LoadedConfig, noteTyp
 	}
 	name := strings.TrimSpace(input)
 
+	return createNoteWithName(ctx, cfg, noteType, name)
+}
+
+func createNoteWithName(ctx context.Context, cfg *config.LoadedConfig, noteType, name string) error {
+	name = strings.TrimSpace(name)
+	name = strings.TrimSuffix(name, ".md")
+
 	if name == "" {
 		return fmt.Errorf("note name is required")
 	}
@@ -199,7 +219,8 @@ func createNoteWithReader(ctx context.Context, cfg *config.LoadedConfig, noteTyp
 		return fmt.Errorf("note already exists: %s", notePath)
 	}
 
-	content := fmt.Sprintf("# %s\n\n", name)
+	title := filepath.Base(name)
+	content := fmt.Sprintf("# %s\n\n", title)
 
 	if err := notes.WriteNote(ctx, notePath, content); err != nil {
 		return fmt.Errorf("failed to create note: %w", err)
@@ -207,7 +228,7 @@ func createNoteWithReader(ctx context.Context, cfg *config.LoadedConfig, noteTyp
 
 	fmt.Printf("✓ Created: %s\n", notePath)
 
-	return notes.OpenInEditor(notePath)
+	return notes.OpenInEditorWithContext(ctx, notePath)
 }
 
 func openNote(ctx context.Context, cfg *config.LoadedConfig, query string) error {
@@ -232,7 +253,8 @@ func openNoteWithReader(ctx context.Context, cfg *config.LoadedConfig, query str
 
 		for _, notePath := range allNotes {
 			name := strings.ToLower(filepath.Base(notePath))
-			if strings.Contains(name, query) {
+			rel, relErr := filepath.Rel(cfg.Paths.BaseDir, notePath)
+			if strings.Contains(name, query) || (relErr == nil && strings.Contains(strings.ToLower(filepath.ToSlash(rel)), query)) {
 				matches = append(matches, notePath)
 			}
 		}
@@ -246,7 +268,7 @@ func openNoteWithReader(ctx context.Context, cfg *config.LoadedConfig, query str
 
 	// If single match, open it
 	if len(matches) == 1 {
-		return notes.OpenInEditor(matches[0])
+		return notes.OpenInEditorWithContext(ctx, matches[0])
 	}
 
 	// Multiple matches
@@ -284,7 +306,7 @@ func openNoteWithReader(ctx context.Context, cfg *config.LoadedConfig, query str
 		return fmt.Errorf("invalid selection")
 	}
 
-	return notes.OpenInEditor(matches[selection-1])
+	return notes.OpenInEditorWithContext(ctx, matches[selection-1])
 }
 
 func listNotes(ctx context.Context, cfg *config.LoadedConfig) error {
@@ -319,7 +341,7 @@ func randomNote(ctx context.Context, cfg *config.LoadedConfig) error {
 	}
 
 	randomIdx := rand.IntN(len(allNotes))
-	return notes.OpenInEditor(allNotes[randomIdx])
+	return notes.OpenInEditorWithContext(ctx, allNotes[randomIdx])
 }
 
 func uniqueNotes(ctx context.Context, cfg *config.LoadedConfig) error {

@@ -15,21 +15,27 @@ import (
 	"github.com/spf13/pflag"
 
 	"github.com/AnishShah1803/jotr/internal/config"
+	"github.com/AnishShah1803/jotr/internal/notes"
 )
 
 func (m *Model) executeCommand(input string) string {
+	output, _ := m.executeCommandWithEditor(input)
+	return output
+}
+
+func (m *Model) executeCommandWithEditor(input string) (string, *notes.OpenInEditorRequest) {
 	args := parseInput(input)
 	if len(args) == 0 {
-		return ""
+		return "", nil
 	}
 
 	if args[0] == "exit" || args[0] == "quit" || args[0] == "q" {
 		m.quitting = true
-		return "Goodbye!"
+		return "Goodbye!", nil
 	}
 
 	if _, _, err := m.rootCmd.Find(args); err != nil {
-		return fmt.Sprintf("Command not found: %s\nType 'help' for available commands.", args[0])
+		return fmt.Sprintf("Command not found: %s\nType 'help' for available commands.", args[0]), nil
 	}
 
 	// Capture Cobra output separately from any direct stdout/stderr writes.
@@ -72,6 +78,15 @@ func (m *Model) executeCommand(input string) string {
 		resetFlags(subCmd.InheritedFlags())
 	}
 
+	var editorReq *notes.OpenInEditorRequest
+	restoreHook := notes.RegisterReplEditorHook(func(editor, path string) {
+		editorReq = &notes.OpenInEditorRequest{
+			Editor: editor,
+			Path:   path,
+		}
+	})
+	defer restoreHook()
+
 	directOutput, execErr := captureProcessOutput(func() error {
 		return tmpRoot.Execute()
 	})
@@ -90,18 +105,20 @@ func (m *Model) executeCommand(input string) string {
 	}
 
 	if execErr != nil {
-		if result.Len() > 0 && !strings.HasSuffix(result.String(), "\n") {
-			result.WriteString("\n")
+		if !errors.As(execErr, &editorReq) {
+			if result.Len() > 0 && !strings.HasSuffix(result.String(), "\n") {
+				result.WriteString("\n")
+			}
+			result.WriteString(fmt.Sprintf("Error: %v", execErr))
 		}
-		result.WriteString(fmt.Sprintf("Error: %v", execErr))
 	}
 
 	output := strings.TrimSpace(result.String())
 	if output == "" {
-		return ""
+		return "", editorReq
 	}
 
-	return output + "\n"
+	return output + "\n", editorReq
 }
 
 func captureProcessOutput(fn func() error) (output string, err error) {

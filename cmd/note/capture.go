@@ -42,13 +42,9 @@ Examples:
 }
 
 func captureText(ctx context.Context, cfg *config.LoadedConfig, text string) error {
-	today := time.Now()
-	notePath := notes.BuildDailyNotePath(cfg.DiaryPath, today)
-
-	if !utils.FileExists(notePath) {
-		if err := notes.CreateDailyNote(ctx, notePath, cfg.Format.DailyNoteSections, today); err != nil {
-			return fmt.Errorf("failed to create daily note: %w", err)
-		}
+	notePath, _, err := notes.EnsureDailyNote(ctx, cfg, time.Now())
+	if err != nil {
+		return fmt.Errorf("failed to create daily note: %w", err)
 	}
 
 	content, err := os.ReadFile(notePath)

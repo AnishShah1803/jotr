@@ -1,6 +1,7 @@
 package repl
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -12,13 +13,17 @@ import (
 )
 
 type Autocomplete struct {
-	commands       map[string]bool
-	commandNames   []string
-	aliases        map[string]string
-	subCommands    map[string][]string
-	actionCommands map[string][]string
-	paramCommands  map[string][]string
-	registry       map[string]*CommandDef
+	commands         map[string]bool
+	commandNames     []string
+	aliases          map[string]string
+	subCommands      map[string][]string
+	actionCommands   map[string][]string
+	paramCommands    map[string][]string
+	registry         map[string]*CommandDef
+	vaultBaseDir     string
+	cachedVaultNotes []string
+	cachedVaultDirs  []string
+	vaultCacheValid  bool
 }
 
 func NewAutocomplete(rootCmd *cobra.Command) *Autocomplete {
@@ -448,4 +453,133 @@ func (a *Autocomplete) getFilesystemPathCompletions(partial string, dirsOnly boo
 	}
 
 	return completions
+}
+
+func (a *Autocomplete) SupportsPositionalCompletions(cmdPath string) bool {
+	switch a.resolvePath(cmdPath) {
+	case "note open", "note create", "note delete", "note rename", "note move", "read":
+		return true
+	default:
+		return false
+	}
+}
+
+func (a *Autocomplete) GetPositionalCompletions(cmdPath, partial string, cfg *config.LoadedConfig) []string {
+	resolved := a.resolvePath(cmdPath)
+	switch resolved {
+	case "note open", "note delete", "note rename", "note move", "read":
+		return a.GetVaultNoteCompletions(cfg, partial)
+	case "note create":
+		return a.GetVaultDirCompletions(cfg, partial)
+	default:
+		return nil
+	}
+}
+
+func (a *Autocomplete) InvalidateVaultCache() {
+	a.vaultCacheValid = false
+}
+
+func (a *Autocomplete) RefreshVaultCache(cfg *config.LoadedConfig) {
+	if cfg == nil || cfg.Paths.BaseDir == "" {
+		a.vaultBaseDir = ""
+		a.cachedVaultNotes = nil
+		a.cachedVaultDirs = nil
+		a.vaultCacheValid = false
+		return
+	}
+
+	var vaultNotes []string
+	var vaultDirs []string
+
+	_ = filepath.WalkDir(cfg.Paths.BaseDir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		name := d.Name()
+		if d.IsDir() {
+			if path != cfg.Paths.BaseDir && strings.HasPrefix(name, ".") {
+				return filepath.SkipDir
+			}
+			if path != cfg.Paths.BaseDir {
+				if rel, relErr := filepath.Rel(cfg.Paths.BaseDir, path); relErr == nil {
+					vaultDirs = append(vaultDirs, filepath.ToSlash(rel))
+				}
+			}
+			return nil
+		}
+		if strings.HasPrefix(name, ".") || !strings.HasSuffix(strings.ToLower(name), ".md") {
+			return nil
+		}
+		if rel, relErr := filepath.Rel(cfg.Paths.BaseDir, path); relErr == nil {
+			vaultNotes = append(vaultNotes, filepath.ToSlash(rel))
+		}
+		return nil
+	})
+
+	sort.Strings(vaultNotes)
+	sort.Strings(vaultDirs)
+
+	a.vaultBaseDir = cfg.Paths.BaseDir
+	a.cachedVaultNotes = vaultNotes
+	a.cachedVaultDirs = vaultDirs
+	a.vaultCacheValid = true
+}
+
+func (a *Autocomplete) ensureVaultCache(cfg *config.LoadedConfig) bool {
+	if cfg == nil || cfg.Paths.BaseDir == "" {
+		return false
+	}
+	if !a.vaultCacheValid || a.vaultBaseDir != cfg.Paths.BaseDir {
+		a.RefreshVaultCache(cfg)
+	}
+	return a.vaultCacheValid
+}
+
+func filterCachedVaultEntries(entries []string, partial string, matchBaseOnly bool) []string {
+	query := strings.ToLower(strings.Trim(partial, `"'`))
+	var prefixMatches []string
+	var substringMatches []string
+
+	for _, rel := range entries {
+		lowerRel := strings.ToLower(rel)
+		base := rel
+		if idx := strings.LastIndex(rel, "/"); idx != -1 {
+			base = rel[idx+1:]
+		}
+		lowerBase := strings.ToLower(base)
+
+		if query == "" || strings.HasPrefix(lowerRel, query) || (matchBaseOnly && strings.HasPrefix(lowerBase, query)) {
+			prefixMatches = append(prefixMatches, rel)
+		} else if strings.Contains(lowerRel, query) {
+			substringMatches = append(substringMatches, rel)
+		}
+	}
+
+	combined := append(prefixMatches, substringMatches...)
+	for i, m := range combined {
+		combined[i] = quoteIfSpaces(m)
+	}
+	return combined
+}
+
+func (a *Autocomplete) GetVaultNoteCompletions(cfg *config.LoadedConfig, partial string) []string {
+	if !a.ensureVaultCache(cfg) {
+		return nil
+	}
+	return filterCachedVaultEntries(a.cachedVaultNotes, partial, true)
+}
+
+func (a *Autocomplete) GetVaultDirCompletions(cfg *config.LoadedConfig, partial string) []string {
+	if !a.ensureVaultCache(cfg) {
+		return nil
+	}
+	return filterCachedVaultEntries(a.cachedVaultDirs, partial, true)
+}
+
+func quoteIfSpaces(s string) string {
+	if strings.ContainsRune(s, ' ') {
+		return `"` + s + `"`
+	}
+	return s
 }

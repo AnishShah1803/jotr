@@ -571,10 +571,15 @@ func TestConfigureCommand_WithFlagsInReplMode(t *testing.T) {
 }
 
 func TestConfigureCommand_ReplModeRequiresFlags(t *testing.T) {
-	t.Skip("Skipping flaky test - environment variable not reliably read in test context")
-	// Note: The actual functionality works correctly when tested manually.
-	// This test appears to have issues with environment variable visibility in the test context.
-	// See: JOTR_REPL_MODE=true go run . configure (works correctly)
+	t.Setenv("JOTR_REPL_MODE", "true")
+
+	err := runConfigInteractive(ConfigureCmd)
+	if err == nil {
+		t.Fatal("expected error when running interactive configure in REPL mode, got nil")
+	}
+	if !strings.Contains(err.Error(), "REPL mode") {
+		t.Errorf("expected REPL mode error message, got: %v", err)
+	}
 }
 
 func TestConfigureCommand_ReplModeWithAllFlags(t *testing.T) {

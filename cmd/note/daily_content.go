@@ -14,9 +14,7 @@ import (
 	"github.com/AnishShah1803/jotr/internal/utils"
 )
 
-func appendDailyNote(_ context.Context, cfg *config.LoadedConfig, args []string, dateOpt *options.DateOption) error {
-	notePath := notes.BuildDailyNotePath(cfg.DiaryPath, dateOpt.Date)
-
+func appendDailyNote(ctx context.Context, cfg *config.LoadedConfig, args []string, dateOpt *options.DateOption) error {
 	content := ""
 	if len(args) > 0 {
 		content = strings.Join(args, " ")
@@ -36,6 +34,11 @@ func appendDailyNote(_ context.Context, cfg *config.LoadedConfig, args []string,
 		return fmt.Errorf("content is required")
 	}
 
+	notePath, _, err := notes.EnsureDailyNote(ctx, cfg, dateOpt.Date)
+	if err != nil {
+		return fmt.Errorf("failed to create daily note: %w", err)
+	}
+
 	existing, err := os.ReadFile(notePath)
 	if err != nil {
 		return fmt.Errorf("failed to read daily note (does it exist?): %w", err)
@@ -50,9 +53,7 @@ func appendDailyNote(_ context.Context, cfg *config.LoadedConfig, args []string,
 	return nil
 }
 
-func prependDailyNote(_ context.Context, cfg *config.LoadedConfig, args []string, dateOpt *options.DateOption) error {
-	notePath := notes.BuildDailyNotePath(cfg.DiaryPath, dateOpt.Date)
-
+func prependDailyNote(ctx context.Context, cfg *config.LoadedConfig, args []string, dateOpt *options.DateOption) error {
 	content := ""
 	if len(args) > 0 {
 		content = strings.Join(args, " ")
@@ -70,6 +71,11 @@ func prependDailyNote(_ context.Context, cfg *config.LoadedConfig, args []string
 
 	if content == "" {
 		return fmt.Errorf("content is required")
+	}
+
+	notePath, _, err := notes.EnsureDailyNote(ctx, cfg, dateOpt.Date)
+	if err != nil {
+		return fmt.Errorf("failed to create daily note: %w", err)
 	}
 
 	existing, err := os.ReadFile(notePath)

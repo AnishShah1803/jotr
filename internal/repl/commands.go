@@ -51,31 +51,34 @@ var commandRegistry = []CommandDef{
 	// ── Notes ────────────────────────────────────────────────────────────────
 	{
 		Name:        "note",
-		Subcommands: []string{"create", "open", "list", "rename", "delete", "move"},
-		Params:      []ParamDef{{Name: "name", Kind: ParamString}, {Name: "template", Kind: ParamString}},
+		Subcommands: []string{"create", "open", "list", "rename", "delete", "move", "random", "unique"},
 	},
 	{
-		Name:   "note create",
-		Params: []ParamDef{{Name: "path", Kind: ParamFilePath}, {Name: "file", Kind: ParamFilePath}},
+		Name: "note create",
 	},
 	{
-		Name:   "note rename",
-		Params: []ParamDef{{Name: "file", Kind: ParamFilePath}, {Name: "name", Kind: ParamString}},
+		Name: "note open",
+	},
+	{
+		Name: "note rename",
 	},
 	{
 		Name:   "note delete",
-		Params: []ParamDef{{Name: "--force", Kind: ParamFlag}, {Name: "<query>", Kind: ParamFlag}},
+		Params: []ParamDef{{Name: "--force", Kind: ParamFlag}, {Name: "--permanent", Kind: ParamFlag}},
 	},
 	{
-		Name:   "note move",
-		Params: []ParamDef{{Name: "file", Kind: ParamFilePath}, {Name: "to", Kind: ParamString}},
+		Name: "note move",
 	},
 
 	// ── Daily ────────────────────────────────────────────────────────────────
 	{
 		Name:        "daily",
 		Subcommands: []string{"append", "prepend", "read"},
-		Params:      []ParamDef{{Name: "date", Kind: ParamString}, {Name: "open", Kind: ParamString}},
+		Params: []ParamDef{
+			{Name: "--yesterday", Kind: ParamFlag},
+			{Name: "--today", Kind: ParamFlag},
+			{Name: "--path", Kind: ParamFlag},
+		},
 	},
 	{
 		Name:   "daily append",
@@ -109,18 +112,12 @@ var commandRegistry = []CommandDef{
 	// ── Capture ──────────────────────────────────────────────────────────────
 	{
 		Name:   "capture",
-		Params: []ParamDef{{Name: "content", Kind: ParamString}},
+		Params: []ParamDef{{Name: "--task", Kind: ParamFlag}},
 	},
 
 	// ── Read ─────────────────────────────────────────────────────────────────
 	{
 		Name: "read",
-		Params: []ParamDef{
-			{Name: "file", Kind: ParamFilePath},
-			{Name: "path", Kind: ParamFilePath},
-			{Name: "lines", Kind: ParamString},
-			{Name: "format", Kind: ParamEnum, Values: []string{"pretty", "raw"}},
-		},
 	},
 
 	// ── Tags ─────────────────────────────────────────────────────────────────

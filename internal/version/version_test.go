@@ -70,6 +70,29 @@ func TestGetCurrentVersion(t *testing.T) {
 	}
 }
 
+func TestGetCurrentVersion_NoDoubleVPrefix(t *testing.T) {
+	origVersion := Version
+	defer func() { Version = origVersion }()
+
+	tests := []struct {
+		version string
+		want    string
+	}{
+		{"v1.0.3", "v1.0.3"},
+		{"1.0.3", "v1.0.3"},
+		{"v1.3.0", "v1.3.0"},
+		{"1.3.0", "v1.3.0"},
+	}
+
+	for _, tt := range tests {
+		Version = tt.version
+		got := getCurrentVersion()
+		if got != tt.want {
+			t.Errorf("with Version=%q, getCurrentVersion() = %q, want %q", tt.version, got, tt.want)
+		}
+	}
+}
+
 func TestGetLatestReleaseVersion_Format(t *testing.T) {
 	v, err := getLatestReleaseVersion()
 	if err != nil {
@@ -91,7 +114,7 @@ func TestVersion_Constant(t *testing.T) {
 		t.Error("Version constant should not be empty")
 	}
 
-	if Version != "1.2.0" {
-		t.Errorf("Expected Version to be 1.2.0, got: %s", Version)
+	if !strings.HasPrefix(GetVersion(), "v") {
+		t.Errorf("Expected GetVersion() to start with 'v', got: %s", GetVersion())
 	}
 }

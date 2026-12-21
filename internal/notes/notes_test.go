@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/AnishShah1803/jotr/internal/config"
 	"github.com/AnishShah1803/jotr/internal/testhelpers"
 )
 
@@ -175,4 +176,66 @@ func findSubstring(s, substr string) int {
 	}
 
 	return -1
+}
+
+func TestEnsureDailyNote_Idempotent(t *testing.T) {
+	fs := testhelpers.NewTestFS(t)
+	cfg := &config.LoadedConfig{}
+	cfg.DiaryPath = fs.BaseDir
+	cfg.Format.DailyNoteSections = []string{"Notes", "Tasks"}
+
+	date := time.Date(2026, 12, 21, 0, 0, 0, 0, time.UTC)
+
+	notePath, created, err := EnsureDailyNote(context.Background(), cfg, date)
+	if err != nil {
+		t.Fatalf("EnsureDailyNote() error = %v", err)
+	}
+	if !created {
+		t.Fatal("expected created = true on first call")
+	}
+
+	if err := os.WriteFile(notePath, []byte("custom content\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	notePath2, created2, err := EnsureDailyNote(context.Background(), cfg, date)
+	if err != nil {
+		t.Fatalf("second EnsureDailyNote() error = %v", err)
+	}
+	if created2 {
+		t.Fatal("expected created = false when daily note already exists")
+	}
+	if notePath2 != notePath {
+		t.Errorf("notePath2 = %q, want %q", notePath2, notePath)
+	}
+
+	data, err := os.ReadFile(notePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(data) != "custom content\n" {
+		t.Errorf("existing note was overwritten, got %q", string(data))
+	}
+}
+
+func TestFindNotes_SkipsHiddenDirs(t *testing.T) {
+	base := t.TempDir()
+	for _, dir := range []string{"work", ".git", ".obsidian", ".trash"} {
+		if err := os.MkdirAll(filepath.Join(base, dir), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, f := range []string{"root.md", "work/note.md", ".git/README.md", ".obsidian/workspace.md", ".trash/old.md"} {
+		if err := os.WriteFile(filepath.Join(base, f), []byte("# Note\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	found, err := FindNotes(context.Background(), base)
+	if err != nil {
+		t.Fatalf("FindNotes() error = %v", err)
+	}
+	if len(found) != 2 {
+		t.Fatalf("FindNotes() found %d notes (%v), want 2", len(found), found)
+	}
 }
