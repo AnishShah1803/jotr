@@ -16,7 +16,7 @@ func TestLoadConfig_Valid(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	configDir := filepath.Join(tmpDir, ".config", "jotr")
 
@@ -51,11 +51,11 @@ func TestLoadConfig_Valid(t *testing.T) {
 
 	originalHome := os.Getenv("HOME")
 	originalXDG := os.Getenv("XDG_CONFIG_HOME")
-	os.Setenv("HOME", tmpDir)
-	os.Setenv("XDG_CONFIG_HOME", "")
+	_ = os.Setenv("HOME", tmpDir)
+	_ = os.Setenv("XDG_CONFIG_HOME", "")
 
-	defer os.Setenv("HOME", originalHome)
-	defer os.Setenv("XDG_CONFIG_HOME", originalXDG)
+	defer func() { _ = os.Setenv("HOME", originalHome) }()
+	defer func() { _ = os.Setenv("XDG_CONFIG_HOME", originalXDG) }()
 
 	// Load config
 	loadedConfig, err := Load()
@@ -78,7 +78,7 @@ func TestLoadConfig_InvalidJSON(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	configDir := filepath.Join(tmpDir, ".config", "jotr")
 
@@ -97,8 +97,8 @@ func TestLoadConfig_InvalidJSON(t *testing.T) {
 
 	// Set HOME to our temp directory
 	originalHome := os.Getenv("HOME")
-	os.Setenv("HOME", tmpDir)
-	defer os.Setenv("HOME", originalHome)
+	_ = os.Setenv("HOME", tmpDir)
+	defer func() { _ = os.Setenv("HOME", originalHome) }()
 
 	// Load should fail with JSON error
 	_, err = Load()
@@ -112,12 +112,12 @@ func TestLoadConfig_MissingFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	// Set HOME to temp directory with no config
 	originalHome := os.Getenv("HOME")
-	os.Setenv("HOME", tmpDir)
-	defer os.Setenv("HOME", originalHome)
+	_ = os.Setenv("HOME", tmpDir)
+	defer func() { _ = os.Setenv("HOME", originalHome) }()
 
 	// Load should fail with file not found
 	_, err = Load()
@@ -131,7 +131,7 @@ func TestLoadConfig_MissingBaseDir(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	configDir := filepath.Join(tmpDir, ".config", "jotr")
 
@@ -157,8 +157,8 @@ func TestLoadConfig_MissingBaseDir(t *testing.T) {
 
 	// Set HOME to our temp directory
 	originalHome := os.Getenv("HOME")
-	os.Setenv("HOME", tmpDir)
-	defer os.Setenv("HOME", originalHome)
+	_ = os.Setenv("HOME", tmpDir)
+	defer func() { _ = os.Setenv("HOME", originalHome) }()
 
 	// Load should fail due to missing base_dir
 	_, err = Load()
@@ -174,15 +174,15 @@ func TestSaveConfig(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	originalHome = os.Getenv("HOME")
 	originalXDG = os.Getenv("XDG_CONFIG_HOME")
-	os.Setenv("HOME", tmpDir)
-	os.Setenv("XDG_CONFIG_HOME", "")
+	_ = os.Setenv("HOME", tmpDir)
+	_ = os.Setenv("XDG_CONFIG_HOME", "")
 
-	defer os.Setenv("HOME", originalHome)
-	defer os.Setenv("XDG_CONFIG_HOME", originalXDG)
+	defer func() { _ = os.Setenv("HOME", originalHome) }()
+	defer func() { _ = os.Setenv("XDG_CONFIG_HOME", originalXDG) }()
 
 	// Create config to save
 	config := Config{}
@@ -228,7 +228,7 @@ func TestSaveConfig_CreatesBackup(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	configDir := filepath.Join(tmpDir, ".config", "jotr")
 
@@ -260,8 +260,8 @@ func TestSaveConfig_CreatesBackup(t *testing.T) {
 
 	// Set HOME to our temp directory
 	originalHome := os.Getenv("HOME")
-	os.Setenv("HOME", tmpDir)
-	defer os.Setenv("HOME", originalHome)
+	_ = os.Setenv("HOME", tmpDir)
+	defer func() { _ = os.Setenv("HOME", originalHome) }()
 
 	// Update config
 	updatedConfig := Config{}
@@ -371,7 +371,7 @@ func TestValidateConfig_InvalidEditor(t *testing.T) {
 	cfg.Paths.TodoFilePath = "todo.md"
 	cfg.Format.DailyNotePattern = "{year}-{month}-{day}-{weekday}"
 	cfg.Format.DailyNoteDirPattern = "{year}/{month}"
-	cfg.Editor.Default = "/nonexistent/editor/path"
+	cfg.Default = "/nonexistent/editor/path"
 
 	_, err := ValidateConfig(cfg)
 	if err == nil {
@@ -432,7 +432,7 @@ func TestValidateConfig_ValidEditor(t *testing.T) {
 	cfg.Paths.TodoFilePath = "todo.md"
 	cfg.Format.DailyNotePattern = "{year}-{month}-{day}-{weekday}"
 	cfg.Format.DailyNoteDirPattern = "{year}/{month}"
-	cfg.Editor.Default = "/bin/sh"
+	cfg.Default = "/bin/sh"
 
 	warnings, err := ValidateConfig(cfg)
 	if err != nil {

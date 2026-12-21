@@ -10,15 +10,15 @@ import (
 
 func TestIndex_Sync(t *testing.T) {
 	dir, idx := setupTestDB(t)
-	defer os.RemoveAll(dir)
-	defer idx.Close()
+	defer func() { _ = os.RemoveAll(dir) }()
+	defer func() { _ = idx.Close() }()
 
 	ctx := context.Background()
 	notesDir := filepath.Join(dir, "notes")
-	os.MkdirAll(notesDir, 0755)
+	_ = os.MkdirAll(notesDir, 0755)
 
-	os.WriteFile(filepath.Join(notesDir, "note1.md"), []byte("# Note One\nContent one"), 0644)
-	os.WriteFile(filepath.Join(notesDir, "note2.md"), []byte("# Note Two\nContent two"), 0644)
+	_ = os.WriteFile(filepath.Join(notesDir, "note1.md"), []byte("# Note One\nContent one"), 0644)
+	_ = os.WriteFile(filepath.Join(notesDir, "note2.md"), []byte("# Note Two\nContent two"), 0644)
 
 	res, err := idx.Sync(ctx, notesDir, &SyncOptions{DeleteMissing: true})
 	if err != nil {
@@ -38,10 +38,10 @@ func TestIndex_Sync(t *testing.T) {
 		t.Errorf("Expected 2 skipped notes, got %d", res.Skipped)
 	}
 
-	os.WriteFile(filepath.Join(notesDir, "note1.md"), []byte("# Note One Updated\nContent one updated"), 0644)
-	os.Chtimes(filepath.Join(notesDir, "note1.md"), time.Now(), time.Now().Add(2*time.Second))
-	os.Remove(filepath.Join(notesDir, "note2.md"))
-	os.WriteFile(filepath.Join(notesDir, "note3.md"), []byte("# Note Three\nContent three"), 0644)
+	_ = os.WriteFile(filepath.Join(notesDir, "note1.md"), []byte("# Note One Updated\nContent one updated"), 0644)
+	_ = os.Chtimes(filepath.Join(notesDir, "note1.md"), time.Now(), time.Now().Add(2*time.Second))
+	_ = os.Remove(filepath.Join(notesDir, "note2.md"))
+	_ = os.WriteFile(filepath.Join(notesDir, "note3.md"), []byte("# Note Three\nContent three"), 0644)
 
 	res, err = idx.Sync(ctx, notesDir, &SyncOptions{DeleteMissing: true})
 	if err != nil {

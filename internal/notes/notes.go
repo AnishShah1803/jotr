@@ -198,7 +198,7 @@ func UpdateIndexWithBaseDir(ctx context.Context, baseDir, path, content string) 
 		fmt.Fprintf(os.Stderr, "warning: failed to open search index: %v\n", err)
 		return nil
 	}
-	defer idx.Close()
+	defer func() { _ = idx.Close() }()
 
 	title := search.ExtractTitle(content)
 	info, _ := os.Stat(path)
@@ -264,7 +264,7 @@ func SearchNotes(ctx context.Context, dir string, query string, limit int) ([]Se
 	if _, err := os.Stat(indexPath); err == nil {
 		idx, err := search.Open(indexPath)
 		if err == nil {
-			defer idx.Close()
+			defer func() { _ = idx.Close() }()
 			results, err := idx.Search(ctx, query, limit)
 			if err == nil && len(results) > 0 {
 				matches := make([]SearchMatch, len(results))
@@ -547,7 +547,7 @@ func GetNotesByTag(ctx context.Context, tag string, limit int) ([]string, error)
 	if _, err := os.Stat(indexPath); err == nil {
 		idx, err := search.Open(indexPath)
 		if err == nil {
-			defer idx.Close()
+			defer func() { _ = idx.Close() }()
 			results, err := idx.SearchByTag(ctx, tag, limit)
 			if err == nil && len(results) > 0 {
 				paths := make([]string, len(results))

@@ -123,14 +123,6 @@ func findNoteByName(ctx context.Context, cfg *config.LoadedConfig, noteName stri
 	return matches[0], nil
 }
 
-func parsePropertyType(val string) (string, string) {
-	parts := strings.SplitN(val, ":", 2)
-	if len(parts) == 2 && isValidType(parts[0]) {
-		return parts[0], parts[1]
-	}
-	return detectType(parts[len(parts)-1]), parts[len(parts)-1]
-}
-
 func detectType(val string) string {
 	val = strings.TrimSpace(val)
 	if val == "" {

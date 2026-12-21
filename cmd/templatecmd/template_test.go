@@ -26,7 +26,7 @@ func TestCreateFromSelectedTemplate(t *testing.T) {
 
 	cfg := &config.LoadedConfig{}
 
-	if err := CreateFromSelectedTemplate(nil, cfg, tmpl); err == nil {
+	if err := CreateFromSelectedTemplate(context.TODO(), cfg, tmpl); err == nil {
 		t.Error("Expected error with nil context, got nil")
 	}
 }

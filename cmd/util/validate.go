@@ -49,8 +49,6 @@ func runValidation(ctx context.Context) error {
 		fmt.Println("❌ FAILED")
 		fmt.Printf("  Not found: %s\n", configPath)
 
-		allGood = false
-
 		return nil
 	}
 
@@ -64,8 +62,6 @@ func runValidation(ctx context.Context) error {
 		fmt.Println("❌ FAILED")
 		fmt.Printf("  Cannot read: %v\n", err)
 
-		allGood = false
-
 		return nil
 	}
 
@@ -73,8 +69,6 @@ func runValidation(ctx context.Context) error {
 	if err := json.Unmarshal(data, &configData); err != nil {
 		fmt.Println("❌ FAILED")
 		fmt.Printf("  Invalid JSON: %v\n", err)
-
-		allGood = false
 
 		return nil
 	}

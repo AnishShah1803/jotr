@@ -13,7 +13,7 @@ import (
 
 func TestCompleteTemplateWorkflow(t *testing.T) {
 	tempDir := t.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	templatesDir := filepath.Join(tempDir, "templates")
 	baseDir := filepath.Join(tempDir, "notes")
@@ -145,7 +145,7 @@ func TestCompleteTemplateWorkflow(t *testing.T) {
 		t.Error("Prompt tags were not replaced")
 	}
 
-	os.Remove(targetPath)
+	_ = os.Remove(targetPath)
 
 	if err := CreateFromTemplate(ctx, tmpl, renderedContent, targetPath); err == nil {
 		t.Log("File creation succeeded (no error for existing file)")

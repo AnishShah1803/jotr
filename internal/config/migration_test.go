@@ -59,8 +59,8 @@ func TestMigrateV0_9_0_toV1_0_0_SetsDefaults(t *testing.T) {
 	if cfg.Format.DailyNoteDirPattern != "{year}/{month_num}-{month_abbr}" {
 		t.Errorf("Expected default daily_note_dir_pattern, got '%s'", cfg.Format.DailyNoteDirPattern)
 	}
-	if cfg.Editor.Default != "" {
-		t.Errorf("Expected empty editor default, got '%s'", cfg.Editor.Default)
+	if cfg.Default != "" {
+		t.Errorf("Expected empty editor default, got '%s'", cfg.Default)
 	}
 	if len(cfg.Summary.Sources) != 2 {
 		t.Errorf("Expected 2 summary sources, got %d", len(cfg.Summary.Sources))

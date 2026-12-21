@@ -15,7 +15,7 @@ import (
 func TestIntegrationWorkflow(t *testing.T) {
 	// Create temporary test environment
 	tempDir := t.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	configPath := filepath.Join(tempDir, "test-config.json")
 	baseDir := filepath.Join(tempDir, "test-data")
@@ -53,9 +53,9 @@ func TestIntegrationWorkflow(t *testing.T) {
 	}
 
 	// Set test environment
-	os.Setenv("JOTR_CONFIG", configPath)
-	os.Setenv("HOME", tempDir)
-	os.Setenv("EDITOR", "echo")
+	_ = os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("HOME", tempDir)
+	_ = os.Setenv("EDITOR", "echo")
 
 	// Test configuration loading
 	loaded, err := config.Load()

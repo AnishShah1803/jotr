@@ -112,7 +112,7 @@ func (m *Model) executeCommandWithEditor(input string) (string, *notes.OpenInEdi
 			if result.Len() > 0 && !strings.HasSuffix(result.String(), "\n") {
 				result.WriteString("\n")
 			}
-			result.WriteString(fmt.Sprintf("Error: %v", execErr))
+			fmt.Fprintf(&result, "Error: %v", execErr)
 		}
 	}
 
@@ -138,14 +138,14 @@ func captureProcessOutput(fn func() error) (output string, err error) {
 	if err != nil {
 		return "", err
 	}
-	defer stdoutR.Close()
+	defer func() { _ = stdoutR.Close() }()
 
 	stderrR, stderrW, err := os.Pipe()
 	if err != nil {
 		_ = stdoutW.Close()
 		return "", err
 	}
-	defer stderrR.Close()
+	defer func() { _ = stderrR.Close() }()
 
 	os.Stdout = stdoutW
 	os.Stderr = stderrW
@@ -222,8 +222,8 @@ func parseInput(input string) []string {
 func LaunchREPL(ctx context.Context, cfg *config.LoadedConfig, rootCmd *cobra.Command) error {
 	// Set JOTR_REPL_MODE environment variable
 	origReplMode := os.Getenv("JOTR_REPL_MODE")
-	os.Setenv("JOTR_REPL_MODE", "true")
-	defer os.Setenv("JOTR_REPL_MODE", origReplMode)
+	_ = os.Setenv("JOTR_REPL_MODE", "true")
+	defer func() { _ = os.Setenv("JOTR_REPL_MODE", origReplMode) }()
 
 	m := NewModel(ctx, cfg, rootCmd)
 

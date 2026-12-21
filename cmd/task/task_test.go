@@ -42,7 +42,7 @@ func TestSyncTasks_NoTasksToSync(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestTaskConfig(t, tmpDir)
 
@@ -65,7 +65,7 @@ func TestSyncTasks_WithDailyNote(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestTaskConfig(t, tmpDir)
 
@@ -108,7 +108,7 @@ func TestSyncTasks_EmptyTaskSection(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestTaskConfig(t, tmpDir)
 
@@ -143,7 +143,7 @@ func TestArchiveTasks_NoTasks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestTaskConfig(t, tmpDir)
 
@@ -168,7 +168,7 @@ func TestArchiveTasks_WithCompletedTasks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestTaskConfig(t, tmpDir)
 
@@ -215,7 +215,7 @@ func TestArchiveTasks_AllCompleted(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestTaskConfig(t, tmpDir)
 
@@ -246,7 +246,7 @@ func TestShowStats_EmptyTodo(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestTaskConfig(t, tmpDir)
 
@@ -271,7 +271,7 @@ func TestShowStats_WithTasks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestTaskConfig(t, tmpDir)
 
@@ -303,7 +303,7 @@ func TestShowSummary_NoPendingTasks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestTaskConfig(t, tmpDir)
 
@@ -334,7 +334,7 @@ func TestShowSummary_WithPendingTasks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestTaskConfig(t, tmpDir)
 
@@ -367,7 +367,7 @@ func TestTaskIDGeneration(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	// Create a todo file with tasks that need IDs
 	todoPath := filepath.Join(tmpDir, "todo.md")
@@ -400,7 +400,7 @@ func TestTaskParsingWithPriority(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	todoPath := filepath.Join(tmpDir, "todo.md")
 	todoContent := `# To-Do List

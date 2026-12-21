@@ -136,7 +136,7 @@ func showBacklinks(ctx context.Context, cfg *config.LoadedConfig, noteName strin
 	indexPath := search.GetIndexPath(cfg.Paths.BaseDir)
 	if _, err := os.Stat(indexPath); err == nil {
 		if idx, err := search.Open(indexPath); err == nil {
-			defer idx.Close()
+			defer func() { _ = idx.Close() }()
 			if results, err := idx.Search(ctx, noteName, 0); err == nil {
 				for _, r := range results {
 					allNotes = append(allNotes, r.Path)

@@ -19,7 +19,7 @@ func BenchmarkNoteCreation(b *testing.B) {
 	ctx := context.Background()
 
 	tempDir := b.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	b.ResetTimer()
 
@@ -40,7 +40,7 @@ func BenchmarkNoteSearch(b *testing.B) {
 	ctx := context.Background()
 
 	tempDir := b.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	testNotes := []string{"search-test-1", "search-test-2", "search-test-3"}
 	for _, note := range testNotes {
@@ -64,7 +64,7 @@ func BenchmarkTaskSync(b *testing.B) {
 	ctx := context.Background()
 
 	tempDir := b.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	testNotes := []string{"sync-test-1", "sync-test-2"}
 	for _, note := range testNotes {
@@ -145,7 +145,7 @@ func BenchmarkParseTasksLarge(b *testing.B) {
 		if i%3 == 0 {
 			status = "x"
 		}
-		sb.WriteString(fmt.Sprintf("- [%s] Task number %d with some description text [P%d] #tag%d @context\n", status, i, i%4, i))
+		fmt.Fprintf(&sb, "- [%s] Task number %d with some description text [P%d] #tag%d @context\n", status, i, i%4, i)
 	}
 
 	content := sb.String()
@@ -210,7 +210,7 @@ func BenchmarkFindNotes(b *testing.B) {
 	ctx := context.Background()
 
 	tempDir := b.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	for i := 0; i < 50; i++ {
 		subDir := filepath.Join(tempDir, fmt.Sprintf("dir%d", i/10))
@@ -242,7 +242,7 @@ func BenchmarkSearchNotes(b *testing.B) {
 	ctx := context.Background()
 
 	tempDir := b.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	for i := 0; i < 50; i++ {
 		subDir := filepath.Join(tempDir, fmt.Sprintf("dir%d", i/10))
@@ -274,7 +274,7 @@ func BenchmarkSearchNotesLarge(b *testing.B) {
 	ctx := context.Background()
 
 	tempDir := b.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	for i := 0; i < 100; i++ {
 		subDir := filepath.Join(tempDir, fmt.Sprintf("subdir_%d", i/10))
@@ -307,7 +307,7 @@ func BenchmarkSearchNotesNoMatches(b *testing.B) {
 	ctx := context.Background()
 
 	tempDir := b.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	for i := 0; i < 50; i++ {
 		subDir := filepath.Join(tempDir, fmt.Sprintf("dir%d", i/10))
@@ -340,7 +340,7 @@ func BenchmarkSearchNotesNested(b *testing.B) {
 	ctx := context.Background()
 
 	tempDir := b.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	for i := 0; i < 20; i++ {
 		for j := 0; j < 5; j++ {
@@ -375,7 +375,7 @@ func BenchmarkSearchNotesCaseInsensitive(b *testing.B) {
 	ctx := context.Background()
 
 	tempDir := b.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	for i := 0; i < 30; i++ {
 		subDir := filepath.Join(tempDir, fmt.Sprintf("dir%d", i/10))
@@ -408,7 +408,7 @@ func BenchmarkSearchCmdWrapper(b *testing.B) {
 	ctx := context.Background()
 
 	tempDir := b.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	for i := 0; i < 20; i++ {
 		subDir := filepath.Join(tempDir, fmt.Sprintf("dir%d", i/5))
@@ -448,7 +448,7 @@ func BenchmarkSearchCmdWrapperCount(b *testing.B) {
 	ctx := context.Background()
 
 	tempDir := b.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	for i := 0; i < 30; i++ {
 		subDir := filepath.Join(tempDir, fmt.Sprintf("dir%d", i/10))
@@ -492,7 +492,7 @@ func BenchmarkSearchCmdWrapperFiles(b *testing.B) {
 	ctx := context.Background()
 
 	tempDir := b.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	for i := 0; i < 25; i++ {
 		subDir := filepath.Join(tempDir, fmt.Sprintf("dir%d", i/5))
@@ -536,7 +536,7 @@ func BenchmarkSearchCmdWrapperLarge(b *testing.B) {
 	ctx := context.Background()
 
 	tempDir := b.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	for i := 0; i < 100; i++ {
 		subDir := filepath.Join(tempDir, fmt.Sprintf("subdir_%d", i/10))
@@ -592,7 +592,7 @@ func BenchmarkSearchCmdWrapperNoMatches(b *testing.B) {
 	ctx := context.Background()
 
 	tempDir := b.TempDir()
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	for i := 0; i < 25; i++ {
 		subDir := filepath.Join(tempDir, fmt.Sprintf("dir%d", i/5))

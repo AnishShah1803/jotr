@@ -467,7 +467,7 @@ func (m Model) renderNonInteractive() string {
 	for _, note := range m.notes {
 		basename := filepath.Base(note)
 		basename = strings.TrimSuffix(basename, ".md")
-		b.WriteString(fmt.Sprintf("  - %s\n", basename))
+		fmt.Fprintf(&b, "  - %s\n", basename)
 	}
 
 	b.WriteString("\nPending Tasks:\n")
@@ -476,14 +476,14 @@ func (m Model) renderNonInteractive() string {
 		if task.Completed {
 			continue
 		}
-		b.WriteString(fmt.Sprintf("  - %s\n", task.Text))
+		fmt.Fprintf(&b, "  - %s\n", task.Text)
 		count++
 	}
 	if count == 0 {
 		b.WriteString("  No pending tasks\n")
 	}
 
-	b.WriteString(fmt.Sprintf("\nStats: %d notes, %d tasks, %d streak\n", m.totalNotes, m.totalTasks, m.streak))
+	fmt.Fprintf(&b, "\nStats: %d notes, %d tasks, %d streak\n", m.totalNotes, m.totalTasks, m.streak)
 
 	return b.String()
 }

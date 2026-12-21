@@ -57,7 +57,7 @@ func TestConfigureCommand_ValidatesEmptyBaseDir(t *testing.T) {
 	_, cleanup := testhelpers.SetupTestConfig(t)
 	defer cleanup()
 
-	input := fmt.Sprintf("custom\n\nDiary\ntodo\n\n")
+	input := "custom\n\nDiary\ntodo\n\n"
 
 	rootCmd := &cobra.Command{Use: "jotr"}
 	rootCmd.AddCommand(ConfigureCmd)
@@ -535,8 +535,8 @@ func TestConfigureCommand_WithFlagsInReplMode(t *testing.T) {
 	defer cleanup()
 
 	// Set REPL mode environment variable
-	os.Setenv("JOTR_REPL_MODE", "true")
-	defer os.Unsetenv("JOTR_REPL_MODE")
+	_ = os.Setenv("JOTR_REPL_MODE", "true")
+	defer func() { _ = os.Unsetenv("JOTR_REPL_MODE") }()
 
 	tmpDir := t.TempDir()
 
@@ -587,8 +587,8 @@ func TestConfigureCommand_ReplModeWithAllFlags(t *testing.T) {
 	defer cleanup()
 
 	// Set REPL mode environment variable
-	os.Setenv("JOTR_REPL_MODE", "true")
-	defer os.Unsetenv("JOTR_REPL_MODE")
+	_ = os.Setenv("JOTR_REPL_MODE", "true")
+	defer func() { _ = os.Unsetenv("JOTR_REPL_MODE") }()
 
 	tmpDir := t.TempDir()
 

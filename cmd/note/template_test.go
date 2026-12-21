@@ -39,7 +39,7 @@ func TestListTemplates_Empty(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForTemplate(t, tmpDir)
 	templateDir := getTemplateDirForTest(cfg)
@@ -56,7 +56,7 @@ func TestListTemplates_WithTemplates(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForTemplate(t, tmpDir)
 	templateDir := getTemplateDirForTest(cfg)
@@ -101,7 +101,7 @@ func TestListTemplates_NonMDFilesIgnored(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForTemplate(t, tmpDir)
 	templateDir := getTemplateDirForTest(cfg)
@@ -151,7 +151,7 @@ func TestCreateTemplate_Success(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForTemplate(t, tmpDir)
 	templateDir := getTemplateDirForTest(cfg)
@@ -192,7 +192,7 @@ func TestCreateTemplate_AlreadyExists(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForTemplate(t, tmpDir)
 	templateDir := getTemplateDirForTest(cfg)
@@ -221,7 +221,7 @@ func TestEditTemplate_NotFound(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForTemplate(t, tmpDir)
 	templateDir := getTemplateDirForTest(cfg)
@@ -238,7 +238,7 @@ func TestDeleteTemplate_Success(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForTemplate(t, tmpDir)
 	templateDir := getTemplateDirForTest(cfg)
@@ -276,7 +276,7 @@ func TestDeleteTemplate_NotFound(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	cfg := createTestConfigForTemplate(t, tmpDir)
 	templateDir := getTemplateDirForTest(cfg)

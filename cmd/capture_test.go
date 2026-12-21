@@ -16,7 +16,7 @@ func TestCaptureCommand(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	// Create test config
 	testConfig := &config.LoadedConfig{
@@ -84,7 +84,7 @@ func TestCaptureCommand_Task(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	expectedFilePath := filepath.Join(tmpDir, "test-note.md")
 

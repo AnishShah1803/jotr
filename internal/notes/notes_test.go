@@ -19,7 +19,7 @@ func TestCreateNote(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	notePath := "test-note.md"
 	content := "# Test Note\n\nThis is a test note."
@@ -42,7 +42,7 @@ func TestCreateNoteDirectory(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	ctx := context.Background()
 
@@ -62,7 +62,7 @@ func TestGetDailyNotePath(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	now := time.Date(2026, 1, 15, 0, 0, 0, 0, time.UTC)
 
@@ -85,7 +85,7 @@ func TestGetNotesByPattern(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	fs.WriteFile(t, "note1.md", "# Note 1")
 	fs.WriteFile(t, "note2.md", "# Note 2")
@@ -111,7 +111,7 @@ func TestGetNotesByTag(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	fs.WriteFile(t, "work.md", "# Work\nTags: #work #project")
 	fs.WriteFile(t, "personal.md", "# Personal\nTags: #personal")
@@ -137,7 +137,7 @@ func TestUpdateLinks(t *testing.T) {
 	configHelper.CreateBasicConfig(t)
 
 	configPath := filepath.Join(fs.BaseDir, ".config", "jotr", "config.json")
-	os.Setenv("JOTR_CONFIG", configPath)
+	_ = os.Setenv("JOTR_CONFIG", configPath)
 
 	fs.WriteFile(t, "note1.md", "# Note 1\nLink to [[note2]]")
 	fs.WriteFile(t, "note2.md", "# Note 2")

@@ -18,7 +18,7 @@ func TestAtomicWriteFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	testFile := filepath.Join(tmpDir, "test.txt")
 	testData := []byte("Hello, atomic world!")
@@ -55,7 +55,7 @@ func TestAtomicWriteFile_Overwrite(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	testFile := filepath.Join(tmpDir, "test.txt")
 
@@ -91,7 +91,7 @@ func TestAtomicWriteFile_ReadonlySource(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	testFile := filepath.Join(tmpDir, "readonly.txt")
 
@@ -141,7 +141,7 @@ func TestAtomicWriteFile_ReadonlyDirectory(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	readonlyDir := filepath.Join(tmpDir, "readonly")
 
@@ -157,7 +157,7 @@ func TestAtomicWriteFile_ReadonlyDirectory(t *testing.T) {
 	}
 
 	// Restore permissions for cleanup
-	defer os.Chmod(readonlyDir, 0755)
+	defer func() { _ = os.Chmod(readonlyDir, 0755) }()
 
 	testFile := filepath.Join(readonlyDir, "test.txt")
 	testData := []byte("Test data")
@@ -174,7 +174,7 @@ func TestCheckWritePermission(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	// Test writable directory
 	err = CheckWritePermission(tmpDir)
@@ -220,7 +220,7 @@ func TestBackupFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	testFile := filepath.Join(tmpDir, "test.txt")
 	testData := []byte("Original content")
@@ -263,7 +263,7 @@ func TestBackupFile_NonExistent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	nonExistentFile := filepath.Join(tmpDir, "nonexistent.txt")
 
@@ -346,7 +346,7 @@ func TestLockFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	testFile := filepath.Join(tmpDir, "test.txt")
 
@@ -392,7 +392,7 @@ func TestLockFile_Timeout(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	testFile := filepath.Join(tmpDir, "test.txt")
 
@@ -407,7 +407,7 @@ func TestLockFile_Timeout(t *testing.T) {
 	if err != nil {
 		t.Fatalf("First LockFile failed: %v", err)
 	}
-	defer lm.UnlockFile(lockHandle1)
+	defer func() { _ = lm.UnlockFile(lockHandle1) }()
 
 	lockHandle2, err := lm.TryLockFile(testFile)
 	if err != nil {
@@ -415,7 +415,7 @@ func TestLockFile_Timeout(t *testing.T) {
 	}
 	if lockHandle2 != nil {
 		t.Error("TryLockFile should return nil when lock is held by another process")
-		lm.UnlockFile(lockHandle2)
+		_ = lm.UnlockFile(lockHandle2)
 	}
 }
 
@@ -424,7 +424,7 @@ func TestTryLockFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	testFile := filepath.Join(tmpDir, "test.txt")
 
@@ -449,7 +449,7 @@ func TestTryLockFile(t *testing.T) {
 	}
 	if lockHandle2 != nil {
 		t.Error("Second TryLockFile should return nil when lock is held")
-		lm.UnlockFile(lockHandle2)
+		_ = lm.UnlockFile(lockHandle2)
 	}
 
 	err = lm.UnlockFile(lockHandle1)
@@ -465,7 +465,7 @@ func TestTryLockFile(t *testing.T) {
 		t.Fatal("Third TryLockFile returned nil, expected lock handle")
 	}
 
-	lm.UnlockFile(lockHandle3)
+	_ = lm.UnlockFile(lockHandle3)
 }
 
 func TestAtomicWriteFileCtx_Cancellation(t *testing.T) {
@@ -473,7 +473,7 @@ func TestAtomicWriteFileCtx_Cancellation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	testFile := filepath.Join(tmpDir, "test.txt")
 	testData := []byte("Test data for cancellation")
@@ -588,7 +588,7 @@ func TestFileExists(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	// Test existing file
 	existingFile := filepath.Join(tmpDir, "existing.txt")
@@ -618,7 +618,7 @@ func TestEnsureDir(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	// Test creating new directory
 	newDir := filepath.Join(tmpDir, "newsubdir")

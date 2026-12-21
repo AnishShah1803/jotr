@@ -74,9 +74,10 @@ func listRecentNotes(ctx context.Context, cfg *config.LoadedConfig) error {
 			dateStr := date.Format("2006-01-02 Mon")
 			status := "✓"
 
-			if i == 0 {
+			switch i {
+			case 0:
 				dateStr += " (today)"
-			} else if i == 1 {
+			case 1:
 				dateStr += " (yesterday)"
 			}
 

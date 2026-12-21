@@ -49,7 +49,7 @@ func TestAtomicWriteFile_TableDriven(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Failed to create temp dir: %v", err)
 			}
-			defer os.RemoveAll(tmpDir)
+			defer func() { _ = os.RemoveAll(tmpDir) }()
 
 			testFile := filepath.Join(tmpDir, "test.txt")
 
@@ -94,7 +94,7 @@ func TestAtomicWriteFile_Subtests(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	t.Run("concurrent writes", func(t *testing.T) {
 		// Test concurrent atomic writes to same directory
@@ -160,7 +160,7 @@ func BenchmarkAtomicWriteFile(b *testing.B) {
 	if err != nil {
 		b.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	data := []byte("benchmark test data")
 
@@ -191,7 +191,7 @@ func BenchmarkAtomicWriteFile_Sizes(b *testing.B) {
 			if err != nil {
 				b.Fatalf("Failed to create temp dir: %v", err)
 			}
-			defer os.RemoveAll(tmpDir)
+			defer func() { _ = os.RemoveAll(tmpDir) }()
 
 			data := make([]byte, size)
 			testFile := filepath.Join(tmpDir, "bench.txt")

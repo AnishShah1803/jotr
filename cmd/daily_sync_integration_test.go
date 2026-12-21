@@ -125,9 +125,9 @@ func TestSyncCommand_Integration(t *testing.T) {
 
 	cleanupStateAndTodo := func() {
 		statePath := filepath.Join(fs.BaseDir, ".todo_state.json")
-		os.Remove(statePath)
+		_ = os.Remove(statePath)
 		todoPath := filepath.Join(fs.BaseDir, "todo.md")
-		os.Remove(todoPath)
+		_ = os.Remove(todoPath)
 	}
 
 	t.Run("sync_new_tasks", func(t *testing.T) {
